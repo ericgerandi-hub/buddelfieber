@@ -5,6 +5,7 @@ Ein 3D-Grabungsspiel im Browser. Du hast für einen Euro einen Acker ersteigert 
 **Spielen:** https://ericgerandi-hub.github.io/buddelfieber/
 
 - Grafik in vier Stufen: „Hoch“ und „Ultra“ nutzen die Grafikkarte (WebGL2: HDR-Licht, Sonnenschatten, Gras im Wind, Himmel mit Wolken, Bloom, SSAO, Sonnenstrahlen); „Niedrig“ und „Mittel“ laufen auch ohne Grafikkarte
+- Aufträge am Laster: eine Kreidetafel zeigt, welche Funde gebraucht werden; wer sie abgibt, bekommt einen Bonus, der Laster fährt weg und kommt mit einem neuen Auftrag zurück
 - Seilwinde mit echtem Seil: steht oben am Loch, das Seil folgt deinem Grabweg; R zieht dich hoch und lässt dich wieder runter. Upgrade „Eimer“ (2–5 Stück): unten E, die Funde fahren im Eimer hoch in die Eimerkiste, verkauft wird am Laster
 - Mehrspieler mit Raum-Code (PeerJS), bis 4 Spieler
 - Sounds werden live erzeugt (WebAudio, keine Dateien): Schritte je nach Boden, Springen, Landen, Graben je nach Werkzeug, Funde, Verkauf, Vögel, Wind, Höhlenhall und Tropfen

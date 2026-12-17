@@ -40,3 +40,9 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - `winchPose()`: Pfosten mit Arm und Rolle am Lochanfang. `ride` fährt den Weg ohne Kollision ab (R hoch, R an der Winde runter, Leertaste lässt los).
 - Eimer: Upgrade `bucket` (braucht `winch`, Feld `need`). `sendBucket` (E unten) füllt die wertvollsten Funde ein, Eimer fahren hoch, liefern in `st.store` (Eimerkiste) und kommen zurück. `sell()` verkauft Rucksack + Eimerkiste.
 - Zeichnen: `drawWinch()` in beiden Wegen (auch im Schattenpass). `fixState()` ergänzt fehlende Felder alter Spielstände.
+
+## Aufträge am Laster (seit Version 2.5)
+- `st.order={n,items,got,bonus}`, `newOrder()` wählt 2–3 Fundarten aus dem, was bis zur erreichten Tiefe `st.maxD` (+6 m) vorkommt (`ORE_D0`, Mengen `ORDER_Q`). Bonus ≈ 60–100 % des Warenwerts + 25 €.
+- `sell()` zählt verkaufte Funde (Rucksack + Eimerkiste) per `orderDeliver` zum Auftrag. Fertig → Bonus, `truckGo()`.
+- Laster: eigener Puffer (`truckBuf`, lokal `truckLocal`), `truckTick` fährt nach +z über den Hügel weg (Neigung aus dem Gelände) und rückwärts piepend zurück, Hupe, neuer Auftrag. Kollisionskasten `truckCol.off`, solange er weg ist (`colsNear` überspringt `off`).
+- Tafel: Canvas-Textur `boardCanvas()` bei x=15.6 neben dem Laster, neu zeichnen über `boardDirty`. HUD-Liste `#ordl`.

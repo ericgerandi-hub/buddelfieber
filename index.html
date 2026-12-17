@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.4</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.5</span></p>
   </div>
 </section>
 
@@ -115,6 +115,8 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
 #packl div{display:flex;align-items:center;gap:7px}
 #packl s{width:12px;height:12px;border-radius:3px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 #packl b{margin-left:auto}
+#ordl{margin-top:7px;border-top:1px solid rgba(246,196,69,.25);padding-top:6px;display:grid;gap:2px;font-size:14px;font-weight:800}#ordl:empty{display:none}
+#ordl div{display:flex;align-items:center;gap:7px}#ordl s{width:12px;height:12px;border-radius:3px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}#ordl b{margin-left:auto}#ordl .oh{color:var(--gold)}
 #cross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px}
 #cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #cross::before{left:21px;top:15px;width:2px;height:14px}
@@ -146,7 +148,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
 </style>
 <div id="hud" hidden>
   <div id="tl" class="box"><div id="money">0 €</div><div id="depth">Oberfläche</div></div>
-  <div id="tr" class="box"><div class="t"><span>Rucksack</span><span id="packn">0/8</span></div><div id="packbar"><i></i></div><div id="packl"></div></div>
+  <div id="tr" class="box"><div class="t"><span>Rucksack</span><span id="packn">0/8</span></div><div id="packbar"><i></i></div><div id="packl"></div><div id="ordl"></div></div>
   <div id="cross"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="16" pathLength="100"/></svg></div>
   <div id="aim" class="box" hidden></div>
   <div id="prompt" class="box" hidden></div>
@@ -212,6 +214,7 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <li><kbd>E</kbd> am Laster verkaufen</li>
       <li><kbd>R</kbd> Seilwinde: unten am Seil hochziehen lassen, oben an der Winde wieder runter. <kbd>Leertaste</kbd> lässt los</li>
       <li><kbd>E</kbd> unten: Eimer mit deinen Funden am Seil hochschicken (Upgrade „Eimer“)</li>
+      <li>Am Laster steht eine Tafel mit einem Auftrag. Bring die Funde, dann gibt es einen Bonus, und der Laster holt einen neuen Auftrag</li>
       <li><kbd>Q</kbd> Erzradar zeigt Funde durch Wände</li>
       <li><kbd>H</kbd> Hilfe rufen holt dich nach oben, falls du feststeckst</li>
             <li><kbd>F</kbd> Vollbild an und aus. Das Spiel merkt sich, wie du es eingestellt hast</li>
@@ -318,8 +321,8 @@ const QUAL=[{n:'Niedrig',s:.5,f:36},{n:'Mittel',s:.75,f:50},{n:'Hoch',s:1,f:66,h
 // ---------- Zustand
 const SKEY='buddelfieber-v2',OKEY='buddelfieber-opt';
 let st=null;
-const freshState=seed=>({tut:0,seed,money:0,inv:{},up:{tool:0,pack:0,lamp:0,boots:0,winch:0,bucket:0,radar:0},got:[],dz:null,heart:false,earned:0,blocks:0,time:0,maxL:0,pos:null,store:{},rope:null});
-function fixState(){for(const u of UPS)if(st.up[u.k]==null)st.up[u.k]=0;st.store=st.store||{};if(st.rope&&!(Array.isArray(st.rope.e)&&Array.isArray(st.rope.p)))st.rope=null}
+const freshState=seed=>({tut:0,seed,money:0,inv:{},up:{tool:0,pack:0,lamp:0,boots:0,winch:0,bucket:0,radar:0},got:[],dz:null,heart:false,earned:0,blocks:0,time:0,maxL:0,pos:null,store:{},rope:null,order:null,orderN:0,maxD:0});
+function fixState(){for(const u of UPS)if(st.up[u.k]==null)st.up[u.k]=0;st.store=st.store||{};st.orderN=st.orderN|0;if(st.maxD==null)st.maxD=LAYERS[st.maxL|0].d;if(!st.order||!st.order.items)newOrder();if(st.rope&&!(Array.isArray(st.rope.e)&&Array.isArray(st.rope.p)))st.rope=null}
 const lv=k=>UP[k].lv[st.up[k]];
 const invCount=()=>Object.values(st.inv).reduce((a,b)=>a+b,0);
 const invValue=()=>Object.entries(st.inv).reduce((a,[id,n])=>a+ORE[id].v*n,0);
@@ -420,7 +423,7 @@ function mkTex(src,rep,lin){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE
  if(rep){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)}
  else{gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,lin?gl.LINEAR:gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,lin?gl.LINEAR:gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}return t}
 let TEX=gl&&mkTex(signCanvas(),false,true);const DTEX=gl&&mkTex(DT,true);
-if(gl&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{gl.bindTexture(gl.TEXTURE_2D,TEX);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,signCanvas())}).catch(()=>{});
+if(gl&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{boardDirty=true;gl.bindTexture(gl.TEXTURE_2D,TEX);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,signCanvas())}).catch(()=>{});
 
 // ================= HD-Grafik (WebGL2, für Grafikkarten) =================
 // Stufen „Hoch“ und „Ultra“: HDR-Licht, Sonnenschatten, Gras im Wind, Himmel mit Wolken, Bloom, SSAO, Sonnenstrahlen.
@@ -674,7 +677,7 @@ function hdGeom(c,vis,shadow,lv){
  const T=shadow?HD.TD:HD.T,Mo=shadow?HD.MD:HD.M;
  hdU(T,c);attribs(5);for(const ch of chunks)if(ch.tn&&vis(ch)){gl.bindBuffer(gl.ARRAY_BUFFER,ch.tb);ptr11();gl.drawArrays(gl.TRIANGLES,0,ch.tn)}
  hdU(Mo,c);attribs(5);
- if(sceneN&&c.ug<1){gl.uniform1f(Mo.u.WON,1);gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,sceneN);gl.uniform1f(Mo.u.WON,0)}
+ if(sceneN&&c.ug<1){gl.uniform1f(Mo.u.WON,1);gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,sceneN);gl.uniform1f(Mo.u.WON,0);drawTruck()}
  for(const ch of chunks)if(ch.pn&&vis(ch)){gl.bindBuffer(gl.ARRAY_BUFFER,ch.pb);ptr11();gl.drawArrays(gl.TRIANGLES,0,ch.pn)}
  drawWinch();
  mpRender(c.VP,!shadow);
@@ -682,7 +685,7 @@ function hdGeom(c,vis,shadow,lv){
  if(c.ug<.85&&farN){gl.uniform1f(Mo.u.WON,1);gl.bindBuffer(gl.ARRAY_BUFFER,farBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,farN);gl.uniform1f(Mo.u.WON,0)}
  if(flies.length){const out=[],e0=c.eye,fd=c.fwd;for(const f of flies){const e=f.t*f.t*(3-2*f.t),tx=e0[0]+fd[0]*.7,ty=e0[1]-.35+fd[1]*.7,tz=e0[2]+fd[2]*.7;oreGeom(f.o,out,f.p[0]+(tx-f.p[0])*e,f.p[1]+(ty-f.p[1])*e+Math.sin(f.t*Math.PI)*.6,f.p[2]+(tz-f.p[2])*e,1-f.t*.75)}
   if(!flyBuf)flyBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,flyBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW);ptr11();gl.drawArrays(gl.TRIANGLES,0,out.length/11)}
- if(signN&&c.ug<1){hdU(HD.B,c);gl.bindTexture(gl.TEXTURE_2D,TEX);gl.uniform1i(HD.B.u.X,0);attribs(4);gl.bindBuffer(gl.ARRAY_BUFFER,signBuf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,20);gl.vertexAttribPointer(3,1,gl.FLOAT,false,28,24);gl.drawArrays(gl.TRIANGLES,0,signN)}
+ if(signN&&c.ug<1){hdU(HD.B,c);gl.bindTexture(gl.TEXTURE_2D,TEX);gl.uniform1i(HD.B.u.X,0);attribs(4);gl.bindBuffer(gl.ARRAY_BUFFER,signBuf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,20);gl.vertexAttribPointer(3,1,gl.FLOAT,false,28,24);gl.drawArrays(gl.TRIANGLES,0,signN);drawBoard(HD.B)}
  // Gras
  if(GRASS_DEN[lv]&&c.ug<.95){const G_=HD.G;hdU(G_,c);gl.uniform3fv(G_.u.PL,[P.x,P.y,P.z]);gl.uniform1f(G_.u.GF,lv>=2?46:34);gl.disable(gl.CULL_FACE);attribs(3);
   gl.bindBuffer(gl.ARRAY_BUFFER,HD.blade);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.vertexAttribDivisor(1,1);gl.vertexAttribDivisor(2,1);
@@ -845,7 +848,7 @@ function buildWorld(){ropeDirty=true;buckets=[];ride=null;lastSurf=null;for(cons
 let COLS=[];
 const addBox=(x0,y0,z0,x1,y1,z1)=>COLS.push({b:1,x0,y0,z0,x1,y1,z1});
 const addCyl=(x,z,r,y0,y1)=>COLS.push({b:0,x,z,r,y0,y1,x0:x-r,x1:x+r,z0:z-r,z1:z+r});
-function colsNear(x0,x1,y0,y1,z0,z1){const o=[];for(const c of COLS)if(c.x0<x1&&c.x1>x0&&c.z0<z1&&c.z1>z0&&c.y0<y1&&c.y1>y0)o.push(c);return o}
+function colsNear(x0,x1,y0,y1,z0,z1){const o=[];for(const c of COLS)if(!c.off&&c.x0<x1&&c.x1>x0&&c.z0<z1&&c.z1>z0&&c.y0<y1&&c.y1>y0)o.push(c);return o}
 function solidC(x,y,z,L){for(const c of L){if(c.b){if(x>c.x0&&x<c.x1&&y>c.y0&&y<c.y1&&z>c.z0&&z<c.z1)return true}else if(y>c.y0&&y<c.y1&&(x-c.x)*(x-c.x)+(z-c.z)*(z-c.z)<c.r*c.r)return true}return false}
 function qd(out,a,b,c,d,col,e,s,ctr){tri(out,a,b,c,col,e,s,ctr);tri(out,a,c,d,col,e,s,ctr)}
 function bx(out,x0,y0,z0,x1,y1,z1,col,e=0,s=.05){cube(out,[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],[x1-x0,y1-y0,z1-z0],0,col,e,s)}
@@ -911,6 +914,7 @@ function buildScenery(seed){
  for(const z of[24.9,25.95]){cyl(out,[47.2,G0,z],[0,1,0],1.05,.42,10,[.55,.36,.2]);addCyl(47.2,z,.44,G0,G0+1.05);for(const y of[.15,.85])cyl(out,[47.2,G0+y,z],[0,1,0],.07,.44,10,[.3,.3,.33])}
  BC(38.6,0,31.4,39.5,.85,32.3,[.6,.43,.25]);B_(38.55,.38,31.35,39.55,.46,32.35,[.4,.28,.16]);BC(38.75,.85,31.55,39.35,1.4,32.15,[.64,.47,.28]);
  // ----- Händler-Laster (Pickup)
+ const tk0=out.length;
  const RD=[.78,.2,.17],GL=[.16,.22,.3],DK=[.16,.16,.18];
  for(const z of[23.6,26.2,31])for(const[x0,d]of[[8.95,1],[13.05,-1]]){cyl(out,[x0,G0+.55,z],[d,0,0],.42,.55,12,[.09,.09,.1],0,.2);cyl(out,[x0-d*.04,G0+.55,z],[d,0,0],.06,.27,10,[.72,.74,.78],0,.8)}
  B_(9.45,.55,22.2,12.55,.85,32.2,DK);B_(9.2,.85,22.1,12.8,1,28.3,shade(RD,.7));
@@ -922,7 +926,9 @@ function buildScenery(seed){
  for(const x of[8.98,13.02])B_(x-.07,1.8,30.2,x+.07,2.1,30.5,DK);
  B_(9.6,1,22.6,10.6,1.85,23.6,[.66,.48,.28]);B_(9.58,1.35,22.58,10.62,1.45,23.62,[.42,.28,.15]);B_(11.3,1,22.9,12.3,1.75,23.9,[.66,.48,.28]);B_(11.28,1.3,22.88,12.32,1.4,23.92,[.42,.28,.15]);
  {const rr=rng(5);for(let i=0;i<9;i++){const id=[13,10,9,11,13,12][i%6],T_=ORE[id];rock(out,rr,[10+rr()*2,G0+1.2+rr()*.25,25+rr()*2.5],rotM(rr()*6,rr()*6,0),.3+rr()*.12,1,()=>[shade(T_.f,.85+rr()*.3),T_.e,T_.s])}}
- addBox(8.9,G0,21.85,13.1,G0+2.65,32.5);
+ addBox(8.9,G0,21.85,13.1,G0+2.65,32.5);truckCol=COLS[COLS.length-1];const trkArr=out.splice(tk0);
+ // Auftragstafel
+ {const WB=[.45,.3,.17];B_(15.55,0,23.5,15.7,2.08,23.65,WB);B_(15.55,0,25.25,15.7,2.08,25.4,WB);B_(15.5,1.93,23.6,15.72,2.0,25.3,WB);B_(15.5,.88,23.6,15.72,.95,25.3,WB);B_(15.46,.95,23.7,15.58,1.93,25.2,[.2,.14,.08]);B_(15.38,2.08,23.4,15.86,2.15,25.5,[.55,.25,.18]);addBox(15.45,G0,23.45,15.78,G0+2.1,25.45)}
  // ----- Bauernhaus im Hintergrund
  const CR=[.93,.88,.76],RT=[.72,.32,.23],SH=[.24,.46,.33];
  B_(21.9,0,41.4,34.1,.35,47.1,[.55,.53,.5]);B_(22,.35,41.5,34,3.2,47,CR);roofX(out,22,34,41.5,47,G0+3.2,2.3,.5,RT,CR);B_(30.6,4.2,45,31.4,6.6,45.8,[.62,.33,.26]);
@@ -981,9 +987,11 @@ function buildScenery(seed){
  sq([30,2.27,18.13],[27,2.27,18.13],[27,2.83,18.13],[30,2.83,18.13],0);sq([27,2.27,18.27],[30,2.27,18.27],[30,2.83,18.27],[27,2.83,18.27],0);
  sq([39.55,2.9,26.1],[39.55,2.9,28.9],[39.55,3.42,28.9],[39.55,3.42,26.1],1);
  for(const[xf,za,zb,row]of sideSigns){sq([xf-.06,2.14,za],[xf-.06,2.14,zb],[xf-.06,2.62,zb],[xf-.06,2.62,za],row);sq([xf+.06,2.14,zb],[xf+.06,2.14,za],[xf+.06,2.62,za],[xf+.06,2.62,zb],row)}
- sq([9.17,1.0,28.65],[9.17,1.0,30.35],[9.17,1.55,30.35],[9.17,1.55,28.65],2);sq([12.83,1.0,30.35],[12.83,1.0,28.65],[12.83,1.55,28.65],[12.83,1.55,30.35],2);
+ const ts0=sig.length;sq([9.17,1.0,28.65],[9.17,1.0,30.35],[9.17,1.55,30.35],[9.17,1.55,28.65],2);sq([12.83,1.0,30.35],[12.83,1.0,28.65],[12.83,1.55,28.65],[12.83,1.55,30.35],2);const tsArr=sig.splice(ts0);
  if(!gl)return;
  const up=(b,arr)=>{const x=b||gl.createBuffer();upload(x,arr);return x};
+ truckBuf=up(truckBuf,trkArr);truckN=trkArr.length/11;truckLocal=new Float32Array(trkArr);for(let i=0;i<truckLocal.length;i+=11){truckLocal[i]-=TRK[0];truckLocal[i+1]-=G0;truckLocal[i+2]-=TRK[1]}
+ tsignBuf=up(tsignBuf,tsArr);tsignN=tsArr.length/7;boardQuad();boardDirty=true;
  sceneBuf=up(sceneBuf,out);sceneN=out.length/11;farBuf=up(farBuf,far);farN=far.length/11;skyBuf=up(skyBuf,sky);skyN=sky.length/6;cloudBuf=up(cloudBuf,clo);cloudN=clo.length/6;signBuf=up(signBuf,sig);signN=sig.length/7}
 // Wege (aus Kies) zum Tor, zum Schuppen und zum Laster
 const PATHS=[[[28.5,3],[28.5,18.2]],[[28.5,15],[17,22.5],[14.2,26.5]],[[29.5,15.5],[37,19],[39.6,27.5]],[[28.5,18.2],[28.5,16]],[[18.6,26.5],[13.6,26.5]],[[37.4,27.5],[40.6,27.5]]];
@@ -1173,6 +1181,9 @@ function sfx(k,v){if(!AU)return;
  else if(k==='open'){nz(.16,.12,'bandpass',600,.9,0,1900);tone(784,.08,'sine',.03,.04);tone(1047,.1,'sine',.025,.09)}
  else if(k==='close'){nz(.16,.12,'bandpass',1900,.9,0,600);tone(1047,.08,'sine',.025,.02);tone(784,.1,'sine',.025,.07)}
  else if(k==='winch'){tone(110,1,'sawtooth',.05,0,330,{ft:'lowpass',ff:900,fq:.8});for(let i=0;i<18;i++){tone(2800,.012,'square',.012,i*.05);nz(.015,.04,'highpass',3000,.7,i*.05)}}
+ else if(k==='engine'){const q=v==null?1:v;tone(48,1.8,'sawtooth',.07*q,0,72,{ft:'lowpass',ff:320,fq:1});tone(96,1.4,'square',.025*q,.05,140,{ft:'lowpass',ff:500,fq:1});nz(1.2,.2*q,'lowpass',260,.8,0,0,{buf:AU.brown})}
+ else if(k==='beep'){tone(1050,.24,'square',.035*(v==null?1:v),0,0,{ft:'lowpass',ff:2400,fq:1})}
+ else if(k==='honk'){const q=v==null?1:v;for(const t of[0,.42]){tone(330,.32,'sawtooth',.05*q,t,0,{ft:'lowpass',ff:1300,fq:1});tone(415,.32,'sawtooth',.04*q,t,0,{ft:'lowpass',ff:1300,fq:1})}}
  else if(k==='ratchet'){tone(2500*rr(.1),.012,'square',.008);nz(.012,.05,'highpass',3000,.7)}
  else if(k==='winchEnd'){thump(90,.12,.1);metal(1400,.12,.03)}
  else if(k==='bucket'){metal(820,.3,.045);nz(.1,.12,'bandpass',1100,1);for(let i=0;i<8;i++)tone(2500,.012,'square',.008,.12+i*.06)}
@@ -1219,7 +1230,7 @@ function updHud(){
  $('money').textContent=fmt(st.money);const d=depthNow();$('depth').textContent=d?`Tiefe ${d} m`:'Oberfläche';
  const n=invCount(),cap=lv('pack').cap;$('packn').textContent=`${n}/${cap}`;const bar=$('packbar').firstChild;bar.style.width=Math.min(100,n/cap*100)+'%';bar.style.background=n>=cap?'#e8574a':'';
  $('packl').innerHTML=(ORE_IDS.filter(id=>st.inv[id]).map(id=>`<div><s style="background:${ORE[id].hex}"></s>${ORE[id].n}<b>${st.inv[id]}</b></div>`).join('')||'<div style="color:#b59d7f">leer</div>')
-  +(storeCount()?`<div style="color:var(--gold);margin-top:4px">Eimerkiste<b>${storeCount()} · ${fmt(storeValue())}</b></div>`:'')+(st.up.bucket?`<div style="color:#b59d7f">Eimer<b>${bucketLv().c-buckets.length}/${bucketLv().c} bereit</b></div>`:'');
+  +'';$('ordl').innerHTML=st.order||!truckHere()?orderHud():'';$('packl').innerHTML+=''+(storeCount()?`<div style="color:var(--gold);margin-top:4px">Eimerkiste<b>${storeCount()} · ${fmt(storeValue())}</b></div>`:'')+(st.up.bucket?`<div style="color:#b59d7f">Eimer<b>${bucketLv().c-buckets.length}/${bucketLv().c} bereit</b></div>`:'');
  $('bot').innerHTML=`<b style="color:var(--gold)">${lv('tool').n}</b> · Linksklick halten: graben · U: Upgrades · E: verkaufen${st.up.winch?' · R: Seilwinde':''}${st.up.bucket?' · E unten: Eimer':''}${st.up.radar?' · Q: Radar'+(radarCD>0?` (${Math.ceil(radarCD)})`:''):''} · H: Hilfe · F: Vollbild · P: Pause${sprint?' · <b style="color:var(--grass)">Sprint an</b>':''}`}
 function near(x,z,r){return Math.hypot(P.x-x,P.z-z)<r&&Math.abs(P.y-(S+1))<2.5}
 const atShed=()=>near(43.5,27.5,4.3),atTruck=()=>near(11.5,26.5,5.2);
@@ -1267,10 +1278,64 @@ function renderShop(){$('shopMoney').textContent=fmt(st.money);$('shopGrid').inn
 $('shopGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const u=UP[b.dataset.k],nx=u.lv[(st.up[u.k]|0)+1];if(!nx||st.money<nx.p||(u.need&&!st.up[u.need]))return;if(MP.on&&MP.role==='guest'){NET.toHost({t:'buy',k:u.k});toast('Kaufwunsch an den Gastgeber geschickt …','small');return}st.money-=nx.p;st.up[u.k]++;if(MP.on){MP.dirty=true;mpSay(`${MP.name} hat ${nx.n} gekauft.`)}sfx('buy');toast(`${nx.n} gekauft!`,'big');renderShop();save()});
 function openShop(){tutShop=true;setMenu('shop');renderShop()}
 function closeShop(){setMenu(null);lockAndFS()}
-function sell(){const v=invValue()+storeValue();if(!v){note('empty',st.up.bucket?'Rucksack und Eimerkiste sind leer. Grab erst ein paar Funde aus!':'Dein Rucksack ist leer. Grab erst ein paar Funde aus!');return}const n=invCount()+storeCount();addMoney(v,true);st.inv={};st.store={};sfx('sell',n);toast(`${n} Funde verkauft: +${fmt(v)}`,'big');updHud();save()}
+function sell(){if(!truckHere()){note('truckaway','Der Laster ist gerade unterwegs. Er kommt gleich zurück.');return}const v=invValue()+storeValue();if(!v){note('empty',st.up.bucket?'Rucksack und Eimerkiste sind leer. Grab erst ein paar Funde aus!':'Dein Rucksack ist leer. Grab erst ein paar Funde aus!');return}const n=invCount()+storeCount(),sold={};for(const src of[st.inv,st.store])for(const id in src)sold[id]=(sold[id]|0)+src[id];addMoney(v,true);st.inv={};st.store={};const add=orderDeliver(sold);sfx('sell',n);toast(`${n} ${n===1?'Fund':'Funde'} verkauft: +${fmt(v)}`,'big');
+ if(orderDone()){const b=st.order.bonus;addMoney(b,true);st.order=null;truckGo();boardDirty=true;setTimeout(()=>{sfx('chest');toast(`Auftrag erfüllt! Bonus +${fmt(b)}. Der Laster bringt die Ladung jetzt weg.`,'big')},800)}
+ else if(add)setTimeout(()=>toast(`Für den Auftrag abgegeben: ${add} ${add===1?'Fund':'Funde'}.`,'small'),500);updHud();save()}
 function interact(){if(ride)return;if(atShed())openShop();else if(atTruck())sell();else if(st.up.winch&&depthNow()>=2&&st.rope)sendBucket();else if(st.up.winch&&nearWinch())winch()}
 function freeAt(x,y,z){return!blocked(x,y,z)}
 function lift(msg,back){busy=true;$('fade').classList.add('on');sfx('winch');setTimeout(()=>{if(back){[P.x,P.y,P.z,P.yaw,P.pitch]=back;P.vx=P.vy=P.vz=0}else{spawn();P.z=15.5}$('fade').classList.remove('on');busy=false;if(msg)toast(msg);save()},450)}
+// ---------- Aufträge am Laster: bring bestimmte Funde, kassier einen Bonus, der Laster fährt weg und kommt mit neuem Auftrag zurück
+const ORDER_Q={21:[6,14],9:[3,8],10:[3,7],11:[3,6],12:[2,4],13:[1,3],14:[1,2],15:[1,2],16:[1,1],17:[1,1]};
+const ORE_D0={21:0,9:2,10:8,11:18,12:38,13:58,14:78,15:98,16:112,17:12};
+function newOrder(){const n=(st.orderN|0)+1;st.orderN=n;const r=Math.random,md=(st.maxD|0)+6;
+ let pool=Object.keys(ORE_D0).map(Number).filter(id=>ORE_D0[id]<=md&&(id!==17||md>24));pool.sort((a,b)=>ORE_D0[a]-ORE_D0[b]);
+ const k=Math.min(pool.length,n<=2?2:3),pickd=[];
+ while(pickd.length<k){let tot=0;const w=pool.map((id,i)=>{const v=pickd.includes(id)?0:(1+i)*(id===17?.4:1);tot+=v;return v});let x=r()*tot,j=0;for(;j<pool.length;j++){x-=w[j];if(x<=0)break}pickd.push(pool[Math.min(j,pool.length-1)])}
+ const items={};let val=0;for(const id of pickd){const[a,b]=ORDER_Q[id];const c=Math.max(1,Math.round((a+r()*(b-a))*(1+Math.min(n,12)*.08)));items[id]=c;val+=ORE[id].v*c}
+ st.order={n,items,got:{},bonus:Math.round((val*(.6+Math.min(n,10)*.04)+25)/10)*10};boardDirty=true;updHud()}
+const orderDone=()=>!!st.order&&Object.keys(st.order.items).every(id=>(st.order.got[id]|0)>=st.order.items[id]);
+function orderDeliver(sold){const o=st.order;if(!o)return 0;let add=0;for(const id in o.items){const need=o.items[id]-(o.got[id]|0),c=Math.min(need,sold[id]|0);if(c>0){o.got[id]=(o.got[id]|0)+c;add+=c}}if(add)boardDirty=true;return add}
+// Laster-Bewegung: fährt nach vorn (+z) über den Hügel weg und kommt rückwärts zurück
+let truck={ph:'park',t:0,s:0,v:0,y:0,pi:0},truckCol=null,truckBuf=null,truckN=0,truckLocal=null,truckMov=null,tsignBuf=null,tsignN=0,beepT=0;
+const TRK=[11,27.2];
+function trkGround(x,z){return(x>=0&&z>=0&&x<=W-1&&z<=D-1)?groundH(Math.round(x),Math.round(z)):hOuter(x,z)}
+function truckGo(){truck.ph='wait';truck.t=0}
+function truckTick(dt){const T=truck;
+ if(T.ph==='wait'){T.t+=dt;if(T.t>1.6){T.ph='leave';T.v=0;boardDirty=true;sfx('engine',truckVol())}}
+ else if(T.ph==='leave'){T.v=Math.min(9,T.v+dt*2.4);T.s+=T.v*dt;if(T.s>72){T.ph='away';T.t=0}}
+ else if(T.ph==='away'){T.t+=dt;if(T.t>16){T.ph='back';T.s=72;T.v=7;sfx('engine',.5)}}
+ else if(T.ph==='back'){T.v=clamp(T.s*.55,1.1,7);T.s=Math.max(0,T.s-T.v*dt);beepT-=dt;if(beepT<=0&&T.s<40){beepT=.62;sfx('beep',truckVol())}
+  if(T.s<=0){T.ph='park';T.s=0;T.y=0;T.pi=0;sfx('honk',truckVol());newOrder();toast('Der Laster ist zurück und hat einen neuen Auftrag!','small')}}
+ if(T.ph==='leave'||T.ph==='back'){const z=TRK[1]+T.s,yf=trkGround(TRK[0],z+2.6)-(S+1),yb=trkGround(TRK[0],z-2.6)-(S+1),ty=(yf+yb)/2,tp=Math.atan2(yf-yb,5.2);
+  T.y+=(ty-T.y)*Math.min(1,dt*6);T.pi+=(tp-T.pi)*Math.min(1,dt*6)}
+ if(truckCol)truckCol.off=T.ph==='leave'||T.ph==='away'||T.ph==='back'}
+const truckVol=()=>clamp(1-Math.hypot(P.x-TRK[0],P.z-(TRK[1]+truck.s))/70,0,1);
+const truckHere=()=>truck.ph==='park'||truck.ph==='wait';
+function truckGeom(){if(truck.ph==='away')return 0;if(truck.ph==='park'||truck.ph==='wait'||!truckLocal){if(!truckBuf)return 0;gl.bindBuffer(gl.ARRAY_BUFFER,truckBuf);return truckN}
+ const L=truckLocal,n=L.length,o=truckMov&&truckMov.length===n?truckMov:(truckMov=new Float32Array(n)),c=Math.cos(truck.pi),s=Math.sin(truck.pi),G=S+1+truck.y,zz=TRK[1]+truck.s;
+ for(let i=0;i<n;i+=11){const y=L[i+1],z=L[i+2],ny=L[i+4],nz=L[i+5];o[i]=L[i]+TRK[0];o[i+1]=y*c+z*s+G;o[i+2]=-y*s+z*c+zz;o[i+3]=L[i+3];o[i+4]=ny*c+nz*s;o[i+5]=-ny*s+nz*c;for(let k=6;k<11;k++)o[i+k]=L[i+k]}
+ if(!HD.mbuf)HD.mbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,HD.mbuf);gl.bufferData(gl.ARRAY_BUFFER,o,gl.DYNAMIC_DRAW);return n/11}
+function drawTruck(){if(!gl)return;const n=truckGeom();if(n){ptr11();gl.drawArrays(gl.TRIANGLES,0,n)}}
+// Auftragstafel (Kreidetafel neben dem Laster)
+let boardDirty=true,BTEX=null,boardBuf=null;
+function boardCanvas(){const c=document.createElement('canvas');c.width=512;c.height=360;const g=c.getContext('2d');
+ g.fillStyle='#1f3a2c';g.fillRect(0,0,512,360);g.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<40;i++)g.fillRect(Math.random()*512,Math.random()*360,60,2);
+ g.fillStyle='#f4efe2';g.textAlign='center';g.font='800 46px Nunito, Arial, sans-serif';
+ if(!truckHere()){g.fillText('Bin unterwegs!',256,140);g.font='700 32px Nunito, Arial, sans-serif';g.fillText('Gleich gibt es',256,215);g.fillText('einen neuen Auftrag.',256,255);return c}
+ const o=st&&st.order;if(!o){g.fillText('AUFTRAG',256,170);return c}
+ g.fillText('AUFTRAG Nr. '+o.n,256,60);g.strokeStyle='rgba(244,239,226,.6)';g.lineWidth=3;g.beginPath();g.moveTo(60,78);g.lineTo(452,78);g.stroke();
+ const ids=Object.keys(o.items);let y=132;g.font='800 36px Nunito, Arial, sans-serif';g.textAlign='left';
+ for(const id of ids){const need=o.items[id],got=Math.min(need,o.got[id]|0),ok=got>=need;g.fillStyle=ORE[id].hex;g.fillRect(64,y-26,26,26);g.fillStyle=ok?'#9be38a':'#f4efe2';g.fillText(ORE[id].n,106,y);g.textAlign='right';g.fillText(ok?'✓ '+need+'/'+need:got+'/'+need,450,y);g.textAlign='left';y+=56}
+ g.fillStyle='#f6c445';g.textAlign='center';g.font='800 38px Nunito, Arial, sans-serif';g.fillText('Bonus: +'+fmt(o.bonus),256,y+18);return c}
+function boardTex(){if(!gl)return;const c=boardCanvas();if(!BTEX)BTEX=mkTex(c,false,true);else{gl.bindTexture(gl.TEXTURE_2D,BTEX);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}boardDirty=false}
+function boardQuad(){const G=S+1,x=15.62,z0=23.75,z1=25.15,y0=G+.95,y1=G+1.93,a=[];for(const[p,u,v]of[[[x,y0,z1],0,1],[[x,y0,z0],1,1],[[x,y1,z0],1,0],[[x,y0,z1],0,1],[[x,y1,z0],1,0],[[x,y1,z1],0,0]])a.push(p[0],p[1],p[2],u,v,1,.12);
+ if(!boardBuf)boardBuf=gl.createBuffer();upload(boardBuf,a)}
+function drawBoard(pr){if(!gl||!boardBuf)return;if(boardDirty)boardTex();gl.bindTexture(gl.TEXTURE_2D,BTEX);gl.uniform1i(pr.u.X,0);attribs(4);gl.bindBuffer(gl.ARRAY_BUFFER,boardBuf);
+ gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,20);gl.vertexAttribPointer(3,1,gl.FLOAT,false,28,24);gl.drawArrays(gl.TRIANGLES,0,6)
+ if(tsignN&&truckHere()){gl.bindTexture(gl.TEXTURE_2D,TEX);gl.bindBuffer(gl.ARRAY_BUFFER,tsignBuf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,20);gl.vertexAttribPointer(3,1,gl.FLOAT,false,28,24);gl.drawArrays(gl.TRIANGLES,0,tsignN)}}
+function orderHud(){const o=st.order;if(!truckHere())return`<div class="oh">Auftrag</div><div style="color:#b59d7f">Laster ist unterwegs …</div>`;if(!o)return'';
+ return`<div class="oh">Auftrag Nr. ${o.n}<b>+${fmt(o.bonus)}</b></div>`+Object.keys(o.items).map(id=>{const need=o.items[id],got=Math.min(need,o.got[id]|0);return`<div${got>=need?' style="color:var(--grass)"':''}><s style="background:${ORE[id].hex}"></s>${ORE[id].n}<b>${got>=need?'✓':got+'/'+need}</b></div>`}).join('')}
+
 // ---------- Seilwinde mit echtem Seil und Eimern
 // st.rope={e:[x,y,z],p:[[x,y,z],...]}: der Weg vom Lochanfang (e, oben) bis zum Lochende. Oben am Anfang steht die Winde.
 let lastSurf=null,ride=null,buckets=[],ropeDirty=true,ropeT=0,ratchT=0;
@@ -1554,7 +1619,7 @@ $('mpLeave').addEventListener('click',()=>{save();NET.close();MP.on=false;locati
 $('mpCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)});
 
 // ---------- Spiel starten
-function newGame(){st=freshState(Math.floor(Math.random()*1e9));gen(st.seed);buildWorld();spawn();parts=[];marks=[];flies=[];startPlay(true)}
+function newGame(){st=freshState(Math.floor(Math.random()*1e9));fixState();gen(st.seed);buildWorld();spawn();parts=[];marks=[];flies=[];startPlay(true)}
 function startPlay(isNew){playing=true;started=true;$('start').hidden=true;$('hud').hidden=false;setMenu(null);ac();lockAndFS();
  if(st.tut==null)st.tut=0;if(st.tut<TUT.length)tutStart(st.tut);else{tut=null;$('tut').hidden=true}
  if(isNew)save()}
@@ -1597,16 +1662,16 @@ function update(dt){
   if(stuckT>1.2){stuckT=0;if(boxedIn())freeMe()}
   if(P.y<-5)spawn();
   }
-  ropeTick();bucketsTick(dt);
+  ropeTick();bucketsTick(dt);truckTick(dt);
   {const d=P.y-(P.camY===undefined?P.y:P.camY);if(!P.onG||Math.abs(d)>.75||P.camY===undefined)P.camY=P.y;else P.camY+=d*Math.min(1,dt*11)}
   const cp=Math.cos(P.pitch);camDir=[Math.sin(P.yaw)*cp,Math.sin(P.pitch),Math.cos(P.yaw)*cp];
   tgt=target([P.x,P.y+1.6,P.z],camDir);
   if(!ride)digUpdate(dt);tutUpdate(dt);
   const aim=$('aim');if(tgt&&tgt.ore){const T_=ORE[tgt.ore.id],tx=T_.v?`${T_.n} · ${fmt(T_.v)}`:T_.n;if(aim.textContent!==tx)aim.textContent=tx;aim.hidden=false}else aim.hidden=true;
-  let pr=atShed()?'<kbd>E</kbd> Upgrades öffnen':atTruck()?`<kbd>E</kbd> Funde verkaufen${invCount()+storeCount()?` (${fmt(invValue()+storeValue())})`:''}`:'';
+  let pr=atShed()?'<kbd>E</kbd> Upgrades öffnen':atTruck()&&!truckHere()?'Der Laster ist unterwegs …':atTruck()?`<kbd>E</kbd> Funde verkaufen${invCount()+storeCount()?` (${fmt(invValue()+storeValue())})`:''}`:'';
   if(ride)pr='<kbd>Leertaste</kbd> loslassen';else if(!pr&&st.up.winch&&st.rope){if(depthNow()>=2&&ropeNearEnd()>=1){const B=bucketLv();pr='<kbd>R</kbd> hochziehen lassen'+(B.c?` · <kbd>E</kbd> Eimer hochschicken (${B.c-buckets.length} frei)`:'')}else if(depthNow()<2&&nearWinch()&&ropeDeep()>=3)pr='<kbd>R</kbd> an der Seilwinde runterlassen'}
   $('prompt').hidden=!pr;if(pr&&$('prompt').innerHTML!==pr)$('prompt').innerHTML=pr;
-  const dep=S+1-P.y;let L=0;for(let i=0;i<LAYERS.length;i++)if(dep>=LAYERS[i].d+1)L=i;
+  const dep=S+1-P.y;if(dep>(st.maxD|0))st.maxD=Math.floor(dep);let L=0;for(let i=0;i<LAYERS.length;i++)if(dep>=LAYERS[i].d+1)L=i;
   if(L>st.maxL&&note('layer',`Neue Schicht: ${LAYERS[L].n} (ab ${LAYERS[L].d} m)`,'big')){st.maxL=L;sfx('layer')}
   saveT+=dt;if(saveT>6){saveT=0;save()}
   fpsN++;fpsT+=dt;if(fpsT>=3){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<(opt.q>=2?32:26)&&opt.q>0){lowT++;if(lowT>=2){lowT=0;const was=hdLevel();opt.q--;saveOpt();if(hdLevel()!==was)hdApply();resize();toast(`Grafik auf „${QUAL[opt.q].n}“ gestellt, damit es flüssiger läuft.`)}}else lowT=0}
@@ -1650,13 +1715,13 @@ function render0(){
  lit(TP,M,eye,fc,nr,far,LR);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DTEX);gl.uniform1i(TP.u.X,0);attribs(5);
  for(const c of chunks)if(c.tn&&vis(c)){gl.bindBuffer(gl.ARRAY_BUFFER,c.tb);ptr11();gl.drawArrays(gl.TRIANGLES,0,c.tn)}
  lit(RP,M,eye,fc,nr,far,LR);attribs(5);
- if(sceneN&&ug<1){gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,sceneN)}
+ if(sceneN&&ug<1){gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,sceneN);drawTruck()}
  for(const c of chunks)if(c.pn&&vis(c)){gl.bindBuffer(gl.ARRAY_BUFFER,c.pb);ptr11();gl.drawArrays(gl.TRIANGLES,0,c.pn)}
  drawWinch();
  if(flies.length){const out=[];for(const f of flies){const e=f.t*f.t*(3-2*f.t),tx=eye[0]+fx*.7,ty=eye[1]-.35+fy*.7,tz=eye[2]+fz*.7;oreGeom(f.o,out,f.p[0]+(tx-f.p[0])*e,f.p[1]+(ty-f.p[1])*e+Math.sin(f.t*Math.PI)*.6,f.p[2]+(tz-f.p[2])*e,1-f.t*.75)}
   if(!flyBuf)flyBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,flyBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW);ptr11();gl.drawArrays(gl.TRIANGLES,0,out.length/11)}
  mpRender(M);
- if(signN&&ug<1){lit(BP,M,eye,fc,nr,far,LR);gl.bindTexture(gl.TEXTURE_2D,TEX);gl.uniform1i(BP.u.X,0);attribs(4);gl.bindBuffer(gl.ARRAY_BUFFER,signBuf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,20);gl.vertexAttribPointer(3,1,gl.FLOAT,false,28,24);gl.drawArrays(gl.TRIANGLES,0,signN)}
+ if(signN&&ug<1){lit(BP,M,eye,fc,nr,far,LR);gl.bindTexture(gl.TEXTURE_2D,TEX);gl.uniform1i(BP.u.X,0);attribs(4);gl.bindBuffer(gl.ARRAY_BUFFER,signBuf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,28,12);gl.vertexAttribPointer(2,1,gl.FLOAT,false,28,20);gl.vertexAttribPointer(3,1,gl.FLOAT,false,28,24);gl.drawArrays(gl.TRIANGLES,0,signN);drawBoard(BP)}
  gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  const Kp=cv.height/(2*Math.tan(fov/2));
  if(parts.length){const lt=1-ug*.45;drawPoints(parts.map(p=>[p.x,p.y,p.z,p.c[0]*lt,p.c[1]*lt,p.c[2]*lt,1,p.s]),M,Kp,false,true)}
@@ -1666,7 +1731,7 @@ function render0(){
 }
 let fovK=1.2,last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;update(dt);render();requestAnimationFrame(frame)}
-if(TEST)window.__bf={get ride(){return ride},get buckets(){return buckets},sendBucket,winch,ropeNearEnd,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
+if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},get buckets(){return buckets},sendBucket,winch,ropeNearEnd,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
 else requestAnimationFrame(frame);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
