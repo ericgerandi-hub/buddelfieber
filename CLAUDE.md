@@ -1,7 +1,7 @@
 # Buddelfieber – Notizen für Claude
 
 Browser-Grabungsspiel (eigene Variante von „A Game About Digging A Hole“). Alles in **einer Datei**: `index.html` (HTML, CSS, JS, keine Bibliothek außer PeerJS für den Mehrspieler).
-Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Sein PC hat **keine Grafikkarte**: Leistung immer mitdenken.
+Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen eine Grafikkarte (seit 17.12.2026); Mitspieler evtl. nicht. Darum: HD-Weg für Grafikkarten, einfacher Weg muss weiter laufen.
 
 ## Nach JEDER Änderung
 1. In `index.html` die Version auf dem Startbildschirm hochzählen („Version x.y“).
@@ -25,3 +25,12 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Sein PC hat **kein
 - `python3 -m http.server` im Repo, Seite mit `?test` öffnen: keine Spielschleife, `window.__bf` steuert (update, render, carve, collect, …).
 - Mehrspieler ohne Internet: zwei Seiten mit `?test&net=bc` (BroadcastChannel), Code vorgeben über `window.__mpCode`.
 - Chromium mit `--use-angle=swiftshader --enable-unsafe-swiftshader` macht echte Bilder ohne GPU.
+
+## Grafik (seit Version 2.0)
+- `QUAL`: Niedrig/Mittel = alter WebGL1-Weg (`render0`, Shader TP/RP/BP/PP/UPg), Hoch/Ultra = HD-Weg (`hdRender`, Block `// ================= HD-Grafik`). `hdLevel()` gibt 0/1/2.
+- HD braucht WebGL2 + EXT_color_buffer_float. Shader-Fehler → `HD.fail`, Toast, automatisch alter Weg. Software-Renderer (`SOFTGL`) starten nicht auf Ultra.
+- Ablauf: 2 Schattenkaskaden (Sonne `SUN`, Tiefentexturen, 16-fach PCF) → Szene in MSAA-HDR-Puffer (RGBA16F) → Himmel (Shader, Wolken aus Detailtextur) → Teilchen/Staub → Auflösen → SSAO (nur Ultra) → Bloom (6 Stufen) → Sonnenstrahlen → ACES-Tonemapping + Farblook.
+- Boden: Material steckt im letzten Vertex-Wert (`e + mat*2`, nur wenn `hdBuild`), im HD-Shader `flat`. Detailtextur `hdDetail()` (R Rauschen, G Risse, B Korn, A Kiesel), Bump über Bildschirm-Ableitungen.
+- Gras: Halme instanziert, pro Chunk aus Gras-Dreiecken (`grassChunk`), außen `grassRing`. Wind + Ausweichen vor dem Spieler im Vertex-Shader. Dichte `GRASS_DEN`.
+- Wichtig: In GLSL nie `pow` mit negativer Basis (NaN → schwarze/weiße Punkte), nie Namen mit `gl_`. Test: `__bf.hdNaN()` zählt ungültige Pixel.
+- Wechsel zwischen HD und einfach: `hdApply()` baut den Boden neu.
