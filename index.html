@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.8</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.9</span></p>
   </div>
 </section>
 
@@ -282,7 +282,7 @@ const sm=t=>t*t*(3-2*t);
 function n2(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=sm(x-xi),zf=sm(z-zi);const a=hv(xi,zi),b=hv(xi+1,zi),c=hv(xi,zi+1),d=hv(xi+1,zi+1);const u=a+(b-a)*xf,v=c+(d-c)*xf;return u+(v-u)*zf}
 
 // ---------- Materialien (Boden) und Funde
-const MATS=[null,{n:'Gras',h:1,c:[112,172,56]},{n:'Erde',h:1,c:[140,93,58]},{n:'Lehm',h:1.5,c:[178,112,66]},{n:'Stein',h:2,c:[130,129,134]},{n:'Granit',h:3,c:[168,138,130]},{n:'Basalt',h:4,c:[74,80,96]},{n:'Urgestein',h:5,c:[70,50,92]},{n:'Grundgestein',h:99,c:[40,40,44]},{n:'Kristall',h:5,c:[140,82,212],e:.28},{n:'Weg',h:1,c:[186,164,120]}];
+const MATS=[null,{n:'Gras',h:1,c:[112,172,56]},{n:'Erde',h:1,c:[140,93,58]},{n:'Lehm',h:1.5,c:[178,112,66]},{n:'Stein',h:2,c:[130,129,134]},{n:'Granit',h:3,c:[168,138,130]},{n:'Basalt',h:4,c:[74,80,96]},{n:'Urgestein',h:5,c:[70,50,92]},{n:'Grundgestein',h:99,c:[40,40,44]},{n:'Kristall',h:5,c:[140,82,212],e:.28},{n:'Weg',h:1,c:[186,164,120]},{n:'Asphalt',h:99,c:[72,72,76]}];
 for(const m of MATS)if(m){m.f=m.c.map(v=>v/255);m.e=m.e||0}
 const ORE={
  9:{n:'Kohle',v:5,c:[38,38,40],k:'rock',p:1,s:.15},
@@ -341,7 +341,8 @@ function canDig(x,y,z){if(!inZone(x,z))return false;return inPlot(x,z)||y<CRUST[
 function packDens(){const out=[];let prev=-1,run=0;const push=()=>{while(run>0){const c=Math.min(run,255);out.push(c,prev);run-=c}};
  for(let y=RY0;y<=RY1;y++)for(let z=DZ0;z<=DZ1;z++)for(let x=DX0;x<=DX1;x++){const v=Math.round(clamp(dens[I(x,y,z)],-1,1)*127)+128;if(v===prev)run++;else{push();prev=v;run=1}}push();
  const u=new Uint8Array(out);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return'R2:'+btoa(s)}
-function unpackDens(b){try{if(typeof b!=='string')return;if(b.startsWith('R2:')){const s=atob(b.slice(3));let k=0,left=0,val=0;
+function unpackDens(b){try{unpackDens0(b)}finally{applyRoad()}}
+function unpackDens0(b){try{if(typeof b!=='string')return;if(b.startsWith('R2:')){const s=atob(b.slice(3));let k=0,left=0,val=0;
   for(let y=RY0;y<=RY1;y++)for(let z=DZ0;z<=DZ1;z++)for(let x=DX0;x<=DX1;x++){if(!left){if(k>=s.length)return;left=s.charCodeAt(k++);val=s.charCodeAt(k++)}dens[I(x,y,z)]=(val-128)/127;left--}return}
  const s=atob(b);if(s.length!==RN)return;let k=0;for(let y=RY0;y<=RY1;y++)for(let z=PZ0;z<=PZ1;z++)for(let x=PX0;x<=PX1;x++)dens[I(x,y,z)]=(s.charCodeAt(k++)-128)/127}catch(e){}}
 function save(){if(!st||!started||(MP.on&&MP.role==='guest'))return;st.pos=[P.x,P.y,P.z,P.yaw,P.pitch];st.dz=packDens();try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
@@ -357,7 +358,14 @@ function grad(x,y,z){const h=.35;return[sD(x+h,y,z)-sD(x-h,y,z),sD(x,y+h,z)-sD(x
 let ores=[],trees=[];
 const VC=[28,9,28],VR=4.6;
 function dOut(x,z){return Math.max(Math.max(PX0-1-x,0,x-PX1-1),Math.max(PZ0-1-z,0,z-PZ1-1))}
-function groundH(x,z){const e=dOut(x,z)-9;return e>0?S+1+Math.min(8,e*.62+(n2(x*.21,z*.21)-.3)*2.2*Math.min(1,e/3)):S+1}
+// Straße zum Tunnel: x=11, ab z≈20 nach +z; Tunnelmund bei z=52.5
+const RX=11,RZT=52.5;
+function groundH(x,z){const e=dOut(x,z)-9;let h=e>0?S+1+Math.min(8,e*.62+(n2(x*.21,z*.21)-.3)*2.2*Math.min(1,e/3)):S+1;const ax=Math.abs(x-RX);
+ if(z>=30&&z<RZT&&ax<9)h=Math.min(h,S+1+Math.max(0,ax-2.7)*.85);else if(z>=RZT&&ax<8)h=Math.max(h,S+6.3-Math.max(0,ax-4)*1.1);return h}
+const onRoad=(x,z)=>Math.abs(x-RX)<=2.45&&z>=19.5&&z<RZT+.6;
+function applyRoad(){for(let z=29;z<D;z++)for(let x=Math.max(0,RX-9);x<=Math.min(W-1,RX+9);x++){const ax=Math.abs(x-RX);
+  if(z<RZT){const hc=S+1+Math.max(0,ax-2.7)*.85;for(let y=Math.floor(S);y<H;y++){const i=I(x,y,z);dens[i]=Math.min(dens[i],clamp(hc-y,-1,1))}}
+  else if(ax<=3.2){for(let y=Math.floor(S+1);y<=S+6;y++){const dy=y-(S+3.7);if(y===S+1||dy<=0||(ax/3.2)**2+(dy/1.3)**2<=1){const i=I(x,y,z);dens[i]=y===S+1?Math.min(dens[i],0):-1}}}}}
 function box(x0,y0,z0,x1,y1,z1,id){for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(x>=0&&x<W&&z>=0&&z<D&&y>=0&&y<H)sb[I(x,y,z)]=id}
 function rawCarve(cx,cy,cz,R,maxH){
  const x0=Math.max(DX0,Math.floor(cx-R-1)),x1=Math.min(DX1,Math.ceil(cx+R+1)),y0=Math.max(RY0,Math.floor(cy-R-1)),y1=Math.min(RY1,Math.ceil(cy+R+1)),z0=Math.max(DZ0,Math.floor(cz-R-1)),z1=Math.min(DZ1,Math.ceil(cz+R+1));let ch=0;
@@ -367,7 +375,8 @@ function gen(seed){
  const r=rng(seed);setNoise(seed);sb.fill(0);ores=[];trees=[];
  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const h=groundH(x,z);
   const pth=h<S+1.5&&!inPlot(x,z)&&onPath(x,z,1.05);
-  for(let y=0;y<H;y++){const i=I(x,y,z);dens[i]=clamp(h-y,-1,1);mat[i]=y>h+1.5?0:y<=2?8:(h-y<(h>S+1.2?3.2:1.3)?(pth?10:1):(y>S?2:layerId(x,y,z)))}}
+  for(let y=0;y<H;y++){const i=I(x,y,z);dens[i]=clamp(h-y,-1,1);mat[i]=y>h+1.5?0:y<=2?8:(h-y<(h>S+1.2?3.2:1.3)?(onRoad(x,z)?11:pth?10:1):(y>S?2:layerId(x,y,z)))}}
+ applyRoad();
  for(let z=0;z<D;z++)for(let x=0;x<W;x++)CRUST[x+z*W]=inPlot(x,z)?1e9:groundH(x,z)-4;
  // Kristallhöhle
  for(let y=3;y<=VC[1]+7;y++)for(let z=VC[2]-7;z<=VC[2]+7;z++)for(let x=VC[0]-7;x<=VC[0]+7;x++){const i=I(x,y,z),dd=Math.hypot(x-VC[0],(y-VC[1])*1.12,z-VC[2]);if(dd<VR)dens[i]=Math.max(-1,Math.min(dens[i],dd-VR));if(dd<VR+1.7)mat[i]=9}
@@ -400,7 +409,7 @@ function gen(seed){
  for(const[x,y,z,R]of[[28.5,S+3.2,28,3.6],[25.8,S+2.6,30,2.6],[31.2,S+2.8,26.2,2.8],[28.2,S+1.2,28.6,2.1],[29.8,S+.6,29.6,1.5]])rawCarve(x,y,z,R,1.5);
  for(const o of ores)if(o.alive&&o.id!==19&&o.id!==20&&sD(o.x,o.y,o.z)<-.05)settle(o,true);
  // Bäume
- for(let k=0;k<200&&trees.length<34;k++){const x=2+r()*(W-5),z=2+r()*(D-5);if(dOut(Math.round(x),Math.round(z))<11)continue;if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<3.2))continue;
+ for(let k=0;k<200&&trees.length<34;k++){const x=2+r()*(W-5),z=2+r()*(D-5);if(dOut(Math.round(x),Math.round(z))<11||(Math.abs(x-RX)<5.5&&z>28))continue;if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<3.2))continue;
   trees.push({x,z,y:groundH(Math.round(x),Math.round(z))-.3,h:3+r()*1.4,r:1.3+r()*.6,sd:(r()*1e9)|0,k:r()<.45?'pine':'round'})}
 }
 
@@ -523,6 +532,7 @@ void main(){vec3 n=normalize(vn);float mi=floor(ve*.5+.01),em=ve-mi*2.;
   else if(mi>6.5&&mi<7.5){float gx=step(.985,h31(floor(vp*11.)));alb+=gx*vec3(.25,.2,.35);sp=.5;}
   alb*=1.-cr*.65;alb*=1.-cr2*.2;h=d2.r*.6+d3.r*.35-cr*.8-cr2*.25+band*.3;bk=1.4;sp=max(sp,.26);}
  else if(mi<9.5){alb*=.75+.5*d2.r;h=d2.r+d3.r*.5;bk=.9;sp=.95;float g=h31(floor(vp*9.));em+=step(.97,g)*pow(.5+.5*sin(TM*4.+g*60.),4.)*5.;}
+ else if(mi>10.5){alb=lin(vec3(.27,.27,.29))*(.8+.35*d3.b+.2*d2.r);float ax=abs(vp.x-11.);float ln=step(2.0,ax)*step(ax,2.14)+step(ax,.07)*step(.5,fract(vp.z*.25));alb=mix(alb,ax<1.?vec3(.85,.62,.12):vec3(.85),clamp(ln,0.,1.)*.9);h=d3.b*.3;bk=.25;sp=.32;}
  else{float pb=smoothstep(.25,.75,d2.a);alb*=vec3(.82,.8,.78)*(.66+.34*pb+.18*d2.r+.08*d3.r);h=pb*.8+d3.a*.15;bk=1.;sp=.08;}
  n=bumpN(n,vp,h,bk*.022);
  float sh=shadowF(vp,n);
@@ -954,6 +964,18 @@ function buildScenery(seed){
  addBox(8.9,G0,21.85,13.1,G0+2.65,32.5);truckCol=COLS[COLS.length-1];const trkArr=out.splice(tk0);
  // Auftragstafel
  {const WB=[.45,.3,.17];B_(15.55,0,23.5,15.7,2.08,23.65,WB);B_(15.55,0,25.25,15.7,2.08,25.4,WB);B_(15.5,1.93,23.6,15.72,2.0,25.3,WB);B_(15.5,.88,23.6,15.72,.95,25.3,WB);B_(15.46,.95,23.7,15.58,1.93,25.2,[.2,.14,.08]);B_(15.38,2.08,23.4,15.86,2.15,25.5,[.55,.25,.18]);addBox(15.45,G0,23.45,15.78,G0+2.1,25.45)}
+ // ----- Tunnel in den Hügel (Portal aus Stein, Röhre mit Lampen)
+ {const ST=[.56,.55,.53],SD=[.46,.45,.44],TW=[.2,.2,.21],z0=RZT-.2,z1=RZT+.45,AW=2.6,YS=2.6,AH=1.0,N=14,arch=t=>{const a=Math.PI*t;return[RX+Math.cos(a)*AW,G0+YS+Math.sin(a)*AH]};
+  B_(RX-7.5,0,z0,RX-AW,6.2,z1,ST);B_(RX+AW,0,z0,RX+7.5,6.2,z1,ST);B_(RX-7.8,6.2,z0-.15,RX+7.8,6.6,z1+.1,SD);
+  for(let i=0;i<N;i++){const[a0,b0]=arch(i/N),[a1,b1]=arch((i+1)/N),top=G0+6.2;qd(out,[a0,b0,z0],[a1,b1,z0],[a1,top,z0],[a0,top,z0],shade(ST,.97),0,.05,[RX,G0+5,z0+3]);
+   {const mx=(a0+a1)/2,my=(b0+b1)/2;qd(out,[a0,b0,z0],[a0,b0,z1],[a1,b1,z1],[a1,b1,z0],shade(SD,.9),0,.05,[mx*2-RX,my*2-(G0+YS),(z0+z1)/2])}if(i%2===0)B_(a0-.18-RX+RX,b0-G0-.05,z0-.06,a0+.18,b0-G0+.3,z0+.02,SD)}
+  for(const s_ of[-1,1])B_(RX+s_*AW-.25,0,z0-.06,RX+s_*AW+.25,YS,z0+.02,SD);B_(RX-.35,YS+AH-.1,z0-.1,RX+.35,YS+AH+.45,z0+.02,[.62,.6,.56]);
+  const zt=z1,ze=RZT+75,sg=10,zm=(zt+ze)/2;for(let i=0;i<sg;i++){const[a0,b0]=arch(i/sg),[a1,b1]=arch((i+1)/sg),mx=(a0+a1)/2,my=(b0+b1)/2;qd(out,[a0,b0,zt],[a1,b1,zt],[a1,b1,ze],[a0,b0,ze],shade(TW,.9+.1*Math.sin(i)),0,.05,[mx*2-RX,my*2-(G0+YS),zm])}
+  for(const s_ of[-1,1])qd(out,[RX+s_*AW,G0,zt],[RX+s_*AW,G0+YS,zt],[RX+s_*AW,G0+YS,ze],[RX+s_*AW,G0,ze],TW,0,.05,[RX+s_*AW*3,G0+1.5,zm]);
+  qd(out,[RX-AW,G0,ze],[RX+AW,G0,ze],[RX+AW,G0+YS+AH,ze],[RX-AW,G0+YS+AH,ze],[.02,.02,.02],0,0,[RX,G0+1.5,ze+3]);
+  qd(out,[RX-AW,G0+.02,zt],[RX+AW,G0+.02,zt],[RX+AW,G0+.02,ze],[RX-AW,G0+.02,ze],[.22,.22,.24],0,.2,[RX,G0-3,zm]);
+  for(let z=zt+4;z<ze-2;z+=7){const s_=Math.round((z-zt)/7)%2?1:-1;B_(RX+s_*(AW-.08)-.06,2.35,z-.25,RX+s_*(AW-.08)+.06,2.55,z+.25,[1,.85,.55],.9)}
+  addBox(RX-7.6,G0,z0-.1,RX-AW+.05,G0+6.6,z1);addBox(RX+AW-.05,G0,z0-.1,RX+7.6,G0+6.6,z1)}
  // ----- Bauernhaus im Hintergrund
  const CR=[.93,.88,.76],RT=[.72,.32,.23],SH=[.24,.46,.33];
  B_(21.9,0,41.4,34.1,.35,47.1,[.55,.53,.5]);B_(22,.35,41.5,34,3.2,47,CR);roofX(out,22,34,41.5,47,G0+3.2,2.3,.5,RT,CR);B_(30.6,4.2,45,31.4,6.6,45.8,[.62,.33,.26]);
@@ -975,7 +997,7 @@ function buildScenery(seed){
   else{crystal(out,[t.x,t.y,t.z],[0,1,0],t.h+.6,.26,[.42,.29,.17],0,0);const top=[t.x,t.y+t.h,t.z],gr=[[.3,.55,.2],[.26,.5,.18],[.38,.6,.22]],rt=rng(t.sd);
    for(let k=0;k<3;k++){const off=k?[(rt()-.5)*1.6,-.3-rt()*.4,(rt()-.5)*1.6]:[0,.35,0];rock(out,rt,[top[0]+off[0],top[1]+off[1],top[2]+off[2]],rotM(rt()*6.3,rt()*6.3,0),t.r*(k?.75:1),.85,()=>[shade(gr[(rt()*3)|0],.85+rt()*.3),0,.03])}addCyl(t.x,t.z,.32,t.y,t.y+t.h)}}
  // ----- Blumen, Grasbüschel, Büsche, Felsbrocken
- const busy=(x,z)=>(x>16.8&&x<39.2&&z>16.8&&z<39.2)||(x>38&&x<48.5&&z>22.5&&z<33)||(x>8&&x<14&&z>21&&z<33.2)||(x>21&&x<35&&z>39&&z<48)||(Math.abs(x-28.5)<1.2&&z<18)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<1);
+ const busy=(x,z)=>(Math.abs(x-RX)<3.2&&z>19)||(x>16.8&&x<39.2&&z>16.8&&z<39.2)||(x>38&&x<48.5&&z>22.5&&z<33)||(x>8&&x<14&&z>21&&z<33.2)||(x>21&&x<35&&z>39&&z<48)||(Math.abs(x-28.5)<1.2&&z<18)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<1);
  const gy=(x,z)=>{let y=hOuter(x,z);if(x>.5&&z>.5&&x<W-1.5&&z<D-1.5){y=S+11;for(let k=0;k<40&&sD(x,y,z)<0;k++)y-=.25;for(let k=0;k<8;k++){y+=sD(x,y,z)>0?.03:-.03}}return y};
  for(let i=0;i<320;i++){const x=1.5+r()*(W-3),z=1.5+r()*(D-3);if(busy(x,z)||onPath(x,z))continue;const y=gy(x,z),c=FC_[(r()*5)|0],hh=.18+r()*.14;
   B_(x-.012,y-G0,z-.012,x+.012,y-G0+hh,z+.012,[.3,.55,.22]);const cy=y+hh,ctr=[x,cy-.05,z];for(let k=0;k<5;k++){const g=k/5*Math.PI*2,g2=g+.5;tri(out,[x,cy,z],[x+Math.cos(g)*.09,cy+.02,z+Math.sin(g)*.09],[x+Math.cos(g2)*.09,cy+.02,z+Math.sin(g2)*.09],c,.04,0,ctr)}}
@@ -989,9 +1011,17 @@ function buildScenery(seed){
  // ----- Landschaft bis zum Horizont
  const RAD=[24,30,37,45,55,68,84,104,128,158,195,240],SEG=60,cx=28,cz=28,grid=[];
  for(const rr of RAD){const row=[];for(let i=0;i<SEG;i++){const a=i/SEG*Math.PI*2,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;row.push([x,hOuter(x,z),z])}grid.push(row)}
+ // Rund um den Tunnel: Landschaft fein unterteilen, im Einschnitt unter die Straße legen, über dem Tunnel zum Hügel wölben
+ const TB=[RX-9,RX+9,42,82],twt=(x,z)=>sm(clamp((8.5-Math.abs(x-RX))/4,0,1))*sm(clamp((z-44)/10,0,1))*sm(clamp((82-z)/8,0,1));
+ const fadj=(x,z,y)=>{if(x>=0&&x<=W-1&&z>=0&&z<=D-1)return Math.min(y,groundH(clamp(Math.round(x),0,W-1),clamp(Math.round(z),0,D-1))-1.6);const ht=S+7.6+3*Math.exp(-(((z-63)/10)**2))-Math.max(0,Math.abs(x-RX)-3)*.5;return y+twt(x,z)*Math.max(0,ht-y)};
+ const farTri=(A,B,C,col)=>{const x0=Math.min(A[0],B[0],C[0]),x1=Math.max(A[0],B[0],C[0]),z0=Math.min(A[2],B[2],C[2]),z1=Math.max(A[2],B[2],C[2]);
+  if(x1<TB[0]||x0>TB[1]||z1<TB[2]||z0>TB[3]){tri(far,A,B,C,shade(col,.95+r()*.1),0,0,[A[0],A[1]-50,A[2]]);return}
+  const n=12,Pt=(i,j)=>{const x=A[0]+(B[0]-A[0])*i/n+(C[0]-A[0])*j/n,z=A[2]+(B[2]-A[2])*i/n+(C[2]-A[2])*j/n,y=A[1]+(B[1]-A[1])*i/n+(C[1]-A[1])*j/n;return[x,fadj(x,z,y),z]};
+  const hole=(a,b,c)=>{const cx=(a[0]+b[0]+c[0])/3,cz=(a[2]+b[2]+c[2])/3;return Math.abs(cx-RX)<3.5&&cz>50.3&&cz<55.3};
+  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){const p=Pt(i,j),q=Pt(i+1,j),u=Pt(i,j+1),sh=shade(col,.95+r()*.1);if(!hole(p,q,u))tri(far,p,q,u,sh,0,0,[p[0],p[1]-50,p[2]]);if(i+j<n-1){const v=Pt(i+1,j+1);if(!hole(q,v,u))tri(far,q,v,u,sh,0,0,[q[0],q[1]-50,q[2]])}}};
  for(let j=0;j<RAD.length-1;j++)for(let i=0;i<SEG;i++){const k=(i+1)%SEG,a=grid[j][i],b=grid[j][k],c=grid[j+1][k],d=grid[j+1][i],g=n2(a[0]*.05,a[2]*.05),col=[.36+g*.12,.6+g*.1,.24+g*.05];
-  tri(far,a,c,b,shade(col,.95+r()*.1),0,0,[a[0],a[1]-50,a[2]]);tri(far,a,d,c,shade(col,.95+r()*.1),0,0,[a[0],a[1]-50,a[2]])}
- for(let i=0;i<90;i++){const a=r()*6.3,rr=34+r()*110,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;if(x>-1&&z>-1&&x<W&&z<D)continue;const y=hOuter(x,z)-.3,sc=1+r()*.9;
+  farTri(a,c,b,col);farTri(a,d,c,col)}
+ for(let i=0;i<90;i++){const a=r()*6.3,rr=34+r()*110,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;if((x>-1&&z>-1&&x<W&&z<D)||(x>TB[0]&&x<TB[1]&&z>TB[2]&&z<TB[3]))continue;const y=hOuter(x,z)-.3,sc=1+r()*.9;
   cyl(far,[x,y,z],[0,1,0],1.2*sc,.25*sc,5,[.38,.26,.16]);for(let k=0;k<2;k++)cone(far,[x,y+(1+k*1.3)*sc,z],2.4*sc,(1.8-k*.5)*sc,7,shade([.18,.4,.25],.9+r()*.2),r)}
  for(let i=0;i<16;i++){const a=i/16*Math.PI*2+r()*.25,rr=250+r()*50,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr,h=55+r()*65,rad=55+r()*35,b=[x,S-25,z];
   cone(far,b,h,rad,7,[.47,.53,.62],r);cone(far,[x,S-25+h*.66,z],h*.36,rad*.36,7,[.95,.96,.98],null)}
@@ -1113,7 +1143,7 @@ const rr=(k=.2)=>1+(Math.random()-.5)*k;
 
 // Untergrund unter einem Punkt: Gras, Erde, Weg, Stein, Kristall oder Holz (Kulisse)
 function surfAt(x,y,z){const L=colsNear(x-.3,x+.3,y-.4,y+.1,z-.3,z+.3);if(L.length&&solidC(x,y-.08,z,L))return'wood';
- const m=matNear([x-.5,y-.9,z-.5],[0,0,0]);return m===1?'grass':m===10?'gravel':m===9?'crystal':m>=4&&m<=8?'stone':'dirt'}
+ const m=matNear([x-.5,y-.9,z-.5],[0,0,0]);return m===11?'stone':m===1?'grass':m===10?'gravel':m===9?'crystal':m>=4&&m<=8?'stone':'dirt'}
 function step(k,v=1,o){const r=rr(),p=o&&o.pan!=null?o:{pan:(Math.random()-.5)*.2};
  if(k==='grass'){nz(.09,.16*v,'bandpass',1300*r,.8,0,700,p);nz(.09,.3*v,'lowpass',480*r,.7,0,0,p);thump(95*r,.08,.09*v,0,p)}
  else if(k==='gravel'){for(let i=0;i<5;i++)nz(.03,.2*v,'bandpass',1600+Math.random()*1800,1.8,i*.012+Math.random()*.006,0,p);nz(.09,.25*v,'lowpass',800,.7,0,0,p);thump(85*r,.06,.06*v,0,p)}
@@ -1329,12 +1359,11 @@ function trkGround(x,z){return(x>=0&&z>=0&&x<=W-1&&z<=D-1)?groundH(Math.round(x)
 function truckGo(){truck.ph='wait';truck.t=0}
 function truckTick(dt){const T=truck;
  if(T.ph==='wait'){T.t+=dt;if(T.t>1.6){T.ph='leave';T.v=0;boardDirty=true;sfx('engine',truckVol())}}
- else if(T.ph==='leave'){T.v=Math.min(9,T.v+dt*2.4);T.s+=T.v*dt;if(T.s>72){T.ph='away';T.t=0}}
- else if(T.ph==='away'){T.t+=dt;if(T.t>16){T.ph='back';T.s=72;T.v=7;sfx('engine',.5)}}
+ else if(T.ph==='leave'){T.v=Math.min(9,T.v+dt*2.4);T.s+=T.v*dt;if(T.s>90){T.ph='away';T.t=0}}
+ else if(T.ph==='away'){T.t+=dt;if(T.t>14){T.ph='back';T.s=90;T.v=7;sfx('engine',.5)}}
  else if(T.ph==='back'){T.v=clamp(T.s*.55,1.1,7);T.s=Math.max(0,T.s-T.v*dt);beepT-=dt;if(beepT<=0&&T.s<40){beepT=.62;sfx('beep',truckVol())}
   if(T.s<=0){T.ph='park';T.s=0;T.y=0;T.pi=0;sfx('honk',truckVol());newOrder();toast('Der Laster ist zurück und hat einen neuen Auftrag!','small')}}
- if(T.ph==='leave'||T.ph==='back'){const z=TRK[1]+T.s,yf=trkGround(TRK[0],z+2.6)-(S+1),yb=trkGround(TRK[0],z-2.6)-(S+1),ty=(yf+yb)/2,tp=Math.atan2(yf-yb,5.2);
-  T.y+=(ty-T.y)*Math.min(1,dt*6);T.pi+=(tp-T.pi)*Math.min(1,dt*6)}
+ if(T.ph==='leave'||T.ph==='back'){T.y=0;T.pi=0}
  if(truckCol)truckCol.off=T.ph==='leave'||T.ph==='away'||T.ph==='back'}
 const truckVol=()=>clamp(1-Math.hypot(P.x-TRK[0],P.z-(TRK[1]+truck.s))/70,0,1);
 const truckHere=()=>truck.ph==='park'||truck.ph==='wait';

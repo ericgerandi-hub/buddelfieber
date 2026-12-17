@@ -51,3 +51,9 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - `DX0..DX1`/`DZ0..DZ1` (3..52): unter dem Acker jede Tiefe, sonst nur unterhalb `CRUST[x+z*W]` = Geländehöhe − 4 m (Wiese, Schuppen, Haus bleiben heil). `canDig(x,y,z)` prüft das, `rawCarve` hält sich daran.
 - Funde unter der Wiese kommen aus einem zweiten Zufall (`seed^0x5bd1e995`) und werden hinten angehängt, damit die Nummern der alten Funde (`st.got`) gleich bleiben. Abstandsprüfung dort über ein Raster (`hash`), sonst wäre es zu langsam.
 - Speichern: `packDens()` = ganze Zone, lauflängen-kodiert mit Präfix `R2:` (typisch wenige KB). `unpackDens` liest auch das alte Format (nur Acker, feste Länge `RN`).
+
+## Straße und Tunnel (seit Version 2.9)
+- Straße bei `RX=11` von z≈20 bis zum Tunnelmund `RZT=52.5`. `groundH` schneidet davor einen Graben (flach S+1, Böschung 0,85) und baut dahinter einen Hügel (S+6,3). Oberfläche Material 11 (Asphalt, im HD-Shader mit Mittel- und Randlinien).
+- `applyRoad()` erzwingt Graben und Tunnel-Hohlraum (z≥53) in den Voxeln, auch nach `unpackDens` (alte Spielstände).
+- Tunnel: Portal + Röhre bis z=RZT+75 mit Lampen in der Szene. Ferne Landschaft wird in der Box `TB` fein unterteilt (`farTri`): im Gitter unter dem Gelände, außen über dem Tunnel gewölbt, im Tunnelmund ausgespart (`hole`).
+- Laster fährt eben (y=0) bis s=90 in den Tunnel, kommt nach 14 s rückwärts zurück.
