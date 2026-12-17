@@ -35,11 +35,11 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - Wichtig: In GLSL nie `pow` mit negativer Basis (NaN → schwarze/weiße Punkte), nie Namen mit `gl_`. Test: `__bf.hdNaN()` zählt ungültige Pixel.
 - Wechsel zwischen HD und einfach: `hdApply()` baut den Boden neu.
 
-## Seilwinde und Eimer (seit Version 2.3)
-- `st.rope={e,p}`: Weg vom Lochanfang (`e`, letzter Stand an der Oberfläche) bis zum Lochende. `ropeTick` hängt alle 0,9 m einen Punkt an und schneidet Schleifen ab (Seilende folgt dem Spieler). Neuer Weg, wenn man über 4,5 m entfernt neu einsteigt.
-- `winchPose()`: Pfosten mit Arm und Rolle am Lochanfang. `ride` fährt den Weg ohne Kollision ab (R hoch, R an der Winde runter, Leertaste lässt los).
-- Eimer: Upgrade `bucket` (braucht `winch`, Feld `need`). `sendBucket` (E unten) füllt die wertvollsten Funde ein, Eimer fahren hoch, liefern in `st.store` (Eimerkiste) und kommen zurück. `sell()` verkauft Rucksack + Eimerkiste.
-- Zeichnen: `drawWinch()` in beiden Wegen (auch im Schattenpass). `fixState()` ergänzt fehlende Felder alter Spielstände.
+## Seilwinde und Eimer (seit Version 2.6 senkrecht)
+- `st.wp={px,pz,gy,dx,dz,x,z}`: Winde mit R oben aufstellen (`placeWinch`), Pfosten wo man steht, Arm in Blickrichtung, Seil hängt bei (x,z) senkrecht nach unten. `ropeBottom()` sucht alle 0,25 s den freien Weg nach unten (`ropeBot`), dadurch wird das Seil beim Tiefergraben länger.
+- R an der Winde (`nearWinch`) = runterlassen, R unten am Seil (`nearRope`, 1,45 m) = hochziehen (`startRide`, ohne Kollision, Ausstieg hinter dem Pfosten). Leertaste lässt los (dann gilt Fallschaden).
+- Eimer fahren senkrecht am Seil hoch/runter, liefern in `st.store`. `sell()` verkauft Rucksack + Eimerkiste.
+- Fallschaden: `fallHurt(v)` bei der Landung, sichere Höhe max(3,6 m, Sprunghöhe+1,2), 14 Leben pro Meter darüber. `die()`: oben aufwachen, Rucksack weg. Leben `hp` lädt nach 4 s wieder auf, Balken `#hpbox`, roter Rand `#hurt`.
 
 ## Aufträge am Laster (seit Version 2.5)
 - `st.order={n,items,got,bonus}`, `newOrder()` wählt 2–3 Fundarten aus dem, was bis zur erreichten Tiefe `st.maxD` (+6 m) vorkommt (`ORE_D0`, Mengen `ORDER_Q`). Bonus ≈ 60–100 % des Warenwerts + 25 €.
