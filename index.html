@@ -77,6 +77,9 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
 .btns{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:26px}
 .keys{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;font-size:15px;color:var(--dim)}
 .note{font-size:14px;color:#b59d7f;margin:0}
+.sopts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:-8px 0 22px;font-weight:800}
+.sopts .seg button{min-height:40px}
+.pnote{margin:-4px 0 16px;color:var(--dim);font-size:14px}
 @media(max-width:700px){#start{background:rgba(24,14,7,.88)}}
 </style>
 <section id="start" class="ov">
@@ -85,6 +88,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
     <h1>Buddelfieber</h1>
     <p class="story">Du hast für einen Euro einen verwilderten Acker ersteigert. Der Vorbesitzer hat schon ein Loch angefangen und dann aufgegeben. Im Vertrag steht nur: „Was unten liegt, gehört dem Käufer.“ Grab dich runter, verkauf deine Funde am Laster und finde heraus, was ganz unten leuchtet.</p>
     <div class="btns"><button id="bCont" class="pri" hidden>Weiterspielen</button><button id="bNew" class="pri">Neues Spiel</button><button id="bMP" class="sec">Mehrspieler</button></div>
+    <div class="sopts"><span>Vollbild</span><div class="seg"><button id="sFS" aria-pressed="true">An</button></div><span>Ton</span><div class="seg"><button id="sSnd" aria-pressed="true">An</button></div></div>
     <ul class="keys">
       <li><kbd>W A S D</kbd> laufen</li><li><kbd>Maus</kbd> umsehen</li>
       <li><kbd>Linksklick</kbd> halten = graben</li><li><kbd>Leertaste</kbd> springen</li>
@@ -93,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Das Spiel startet im Vollbild. Läuft auch ohne Grafikkarte. Die Grafik und die Maus kannst du im Pausenmenü (P) einstellen. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 1.4</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Läuft auch ohne Grafikkarte. Die Grafik und die Maus kannst du im Pausenmenü (P) einstellen. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 1.5</span></p>
   </div>
 </section>
 
@@ -194,7 +198,8 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
 <section id="pause" class="ov dim" hidden>
   <div class="panel">
     <div class="ph"><h2>Pause</h2><span class="cash" id="pauseMoney">0 €</span></div>
-    <div class="prow"><span>Vollbild</span><div class="seg"><button id="fsb" aria-pressed="false">Aus</button></div></div>
+    <p class="pnote">Die Maus ist jetzt frei: Du kannst den Tab wechseln oder schließen. Dein Spielstand ist gespeichert.</p>
+    <div class="prow"><span>Vollbild</span><div class="seg"><button id="fsb" aria-pressed="false">Aus</button></div><small style="color:var(--dim)">oder Taste F</small></div>
     <div class="prow"><span>Grafik</span><div class="seg" id="qseg"></div></div>
     <div class="prow"><span>Maus</span><input type="range" id="sens" min="0.2" max="2.5" step="0.1" aria-label="Mausempfindlichkeit"><div class="seg"><button id="inv" aria-pressed="false">Y umdrehen</button></div></div>
     <div class="prow"><span>Ton</span><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Lautstärke"><div class="seg"><button id="snd" aria-pressed="true">An</button></div></div>
@@ -208,8 +213,8 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <li><kbd>R</kbd> Seilwinde: hoch und wieder zurück zur Grabstelle</li>
       <li><kbd>Q</kbd> Erzradar zeigt Funde durch Wände</li>
       <li><kbd>H</kbd> Hilfe rufen holt dich nach oben, falls du feststeckst</li>
-      <li><kbd>F</kbd> Vollbild an und aus</li>
-      <li><kbd>P</kbd> Pause auf und zu. Nimm P und U statt Esc, dann bleibst du im Vollbild</li>
+            <li><kbd>F</kbd> Vollbild an und aus. Das Spiel merkt sich, wie du es eingestellt hast</li>
+      <li><kbd>P</kbd> Pause auf und zu. Dann ist die Maus frei, z. B. um den Tab zu schließen</li>
       <li>Kein Maus-Fangen möglich? Rechte Maustaste halten oder Pfeiltasten zum Umsehen</li>
     </ul>
   </div>
@@ -841,14 +846,17 @@ function near(x,z,r){return Math.hypot(P.x-x,P.z-z)<r&&Math.abs(P.y-(S+1))<2.5}
 const atShed=()=>near(43.5,27.5,4.3),atTruck=()=>near(11.5,26.5,5.2);
 function setMenu(m){if(m&&!menu)sfx('open');else if(!m&&menu&&menu!=='end')sfx('close');menu=m;for(const id of['shop','pause','end','mpm'])$(id).hidden=m!==id;if(m){mouseDown=false;for(const k in K)K[k]=false;if(locked)try{document.exitPointerLock()}catch(e){}}}
 const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-let fsWarned=false;
-function fsFail(){if(fsWarned)return;fsWarned=true;toast('Vollbild ist hier gesperrt. Öffne das Spiel in einem eigenen Tab oder drück F11.','',7000)}
+let fsWarned=false,fsBlocked=false,fsWas=false;
+function fsFail(){fsBlocked=true;if(fsWarned)return;fsWarned=true;toast('Vollbild ist hier gesperrt. Öffne das Spiel in einem eigenen Tab oder drück F11.','',7000)}
 function keyLock(){try{if(navigator.keyboard&&navigator.keyboard.lock){const r=navigator.keyboard.lock(['Escape']);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function enterFS(){if(isFS())return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f){fsFail();return}
  try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.then)r.then(keyLock,fsFail);else keyLock()}catch(e){fsFail()}}
 function exitFS(){if(!isFS())return;try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-function toggleFS(){if(isFS()){opt.fs=false;saveOpt();exitFS()}else{opt.fs=true;saveOpt();enterFS()}}
-function fsChange(){if(isFS())keyLock();resize();const b=$('fsb');b.textContent=isFS()?'An':'Aus';b.setAttribute('aria-pressed',isFS());if(!isFS())try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}}
+function toggleFS(){if(isFS()){opt.fs=false;saveOpt();exitFS()}else{opt.fs=true;saveOpt();fsWarned=false;enterFS()}renderFS()}
+function renderFS(){for(const[id,on]of[['fsb',isFS()],['sFS',!!opt.fs],['sSnd',!!opt.snd]]){const b=$(id);if(!b)continue;b.textContent=on?'An':'Aus';b.setAttribute('aria-pressed',on)}}
+function fsChange(){const fs=isFS();if(fs){keyLock();fsBlocked=false}resize();
+ if(fs!==fsWas){fsWas=fs;if(opt.fs!==fs){opt.fs=fs;saveOpt()}if(!fs&&playing)toast('Vollbild aus. Mit F schaltest du es wieder an.','small',3000)}
+ renderFS();if(!fs)try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}}
 document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
 let lockReq=0,lockBad=-1,noUnadj=false;
 function lockThen(cb){const done=()=>{if(cb)cb()};if(fallback||!gl){done();return}lockReq++;
@@ -856,7 +864,7 @@ function lockThen(cb){const done=()=>{if(cb)cb()};if(fallback||!gl){done();retur
  if(noUnadj){plain();return}let r;try{r=cv.requestPointerLock({unadjustedMovement:true})}catch(e){noUnadj=true;plain();return}
  if(r&&r.then)r.then(done,e=>{if(e&&e.name==='NotSupportedError'){noUnadj=true;plain()}else{lockFail();done()}});else done()}
 function requestLock(){lockThen(null)}
-function lockAndFS(){lockThen(opt.fs?enterFS:null)}
+function lockAndFS(){lockThen(opt.fs&&!fsBlocked?enterFS:null)}
 function lockFail(){if(lockOK||fallback||lockBad===lockReq)return;lockBad=lockReq;if(++lockFails<3)return;fallback=true;toast('Die Maus kann hier nicht gefangen werden. Halte die rechte Maustaste zum Umsehen oder nimm die Pfeiltasten.','',7000)}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){lockOK=true;skipMv=3}else if(playing&&!menu){mouseDown=false;openPause()}});
 document.addEventListener('pointerlockerror',lockFail);
@@ -865,12 +873,15 @@ function resume(){setMenu(null);lockAndFS()}
 function renderPause(){$('qseg').innerHTML=QUAL.map((q,i)=>`<button data-q="${i}" aria-pressed="${opt.q===i}">${q.n}</button>`).join('');$('sens').value=opt.sens;$('vol').value=opt.vol;$('snd').textContent=opt.snd?'An':'Aus';$('snd').setAttribute('aria-pressed',opt.snd);$('inv').setAttribute('aria-pressed',!!opt.inv);$('bHelp').textContent=st.money>0&&!st.up.winch?'Hilfe rufen (25 €)':'Hilfe rufen (gratis)';$('bReset').textContent='Neues Spiel';delete $('bReset').dataset.sure;const fb=$('fsb');fb.textContent=isFS()?'An':'Aus';fb.setAttribute('aria-pressed',isFS())}
 $('qseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;opt.q=+b.dataset.q;saveOpt();resize();renderPause()});
 $('sens').addEventListener('input',e=>{opt.sens=+e.target.value;saveOpt()});
-$('snd').addEventListener('click',()=>{opt.snd=!opt.snd;saveOpt();renderPause()});
+$('snd').addEventListener('click',()=>{opt.snd=!opt.snd;saveOpt();renderPause();renderFS()});
 $('vol').addEventListener('input',e=>{opt.vol=+e.target.value;if(!opt.snd){opt.snd=true;renderPause()}saveOpt()});
 $('vol').addEventListener('change',()=>{ac();sfx('pick',12)});
 $('inv').addEventListener('click',()=>{opt.inv=!opt.inv;saveOpt();renderPause()});
 $('bRes').addEventListener('click',resume);
 $('fsb').addEventListener('click',()=>{toggleFS();setTimeout(fsChange,300)});
+$('sFS').addEventListener('click',()=>{opt.fs=!opt.fs;saveOpt();renderFS()});
+$('sSnd').addEventListener('click',()=>{opt.snd=!opt.snd;saveOpt();renderFS();if(opt.snd){ac();setTimeout(()=>sfx('pick',12),60)}});
+renderFS();
 $('bHelp').addEventListener('click',()=>{resume();help()});
 $('bReset').addEventListener('click',e=>{if(MP.on){toast('Im Mehrspieler geht das nicht.');return}const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Alles wird gelöscht';return}b.dataset.sure='';newGame()});
 function renderShop(){$('shopMoney').textContent=fmt(st.money);$('shopGrid').innerHTML=UPS.map(u=>{const c=u.lv[st.up[u.k]],nx=u.lv[st.up[u.k]+1];return`<div class="card"><h3>${u.n}</h3><p>Jetzt: <b>${c.n}</b>, ${c.d}</p>${nx?`<p>Nächste Stufe: <b>${nx.n}</b>, ${nx.d}</p><button data-k="${u.k}" ${st.money<nx.p?'disabled':''}>${fmt(nx.p)} · kaufen</button>`:'<p class="max">Voll ausgebaut</p>'}</div>`}).join('')}
@@ -956,6 +967,7 @@ addEventListener('keydown',e=>{
  if(menu==='shop'&&(e.code==='KeyE'||e.code==='KeyU'||e.code==='Escape')){e.preventDefault();closeShop();return}
  if(menu==='pause'&&((e.code==='Escape'&&performance.now()-pauseAt>350)||e.code==='KeyP')){e.preventDefault();resume();return}
  if(menu==='mpm'&&e.code==='Escape'){e.preventDefault();$('mpBack').click();return}
+ if(menu==='pause'&&e.code==='KeyF'){e.preventDefault();toggleFS();setTimeout(renderPause,300);return}
  if(!playing||menu||busy)return;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
  K[e.code]=true;if(e.repeat)return;
@@ -1141,7 +1153,7 @@ function update(dt){
  if(gl){let b=0;for(const c of chunks){if(c.dt){buildTerrain(c);if(++b>=5)break}}for(const c of chunks)if(c.dp)buildProps(c)}
  hudT-=dt;if(playing&&hudT<=0){hudT=.12;updHud()}
  $('ring').style.strokeDashoffset=100-dg.p*100;$('ring').style.stroke=tgt&&tgt.ore?'var(--grass)':'';
- {const ch=$('clickhint'),show=playing&&!menu&&!locked&&!fallback&&!busy;ch.hidden=!show;if(show){const t=opt.fs&&!isFS()?'Klick ins Bild, dann geht es im Vollbild weiter':'Klick ins Bild, um weiterzuspielen';if(ch.textContent!==t)ch.textContent=t}}
+ {const ch=$('clickhint'),show=playing&&!menu&&!locked&&!fallback&&!busy;ch.hidden=!show;if(show){const t=opt.fs&&!isFS()&&!fsBlocked?'Klick ins Bild, dann geht es im Vollbild weiter':'Klick ins Bild, um weiterzuspielen · F = Vollbild';if(ch.textContent!==t)ch.textContent=t}}
 }
 function drawPoints(arr,M,K_,round,depth){const n=Math.min(arr.length,2000);if(pdata.length<n*8)pdata=new Float32Array(n*8);let o=0;for(let i=0;i<n;i++){pdata.set(arr[i],o);o+=8}
  gl.useProgram(PP.p);gl.uniformMatrix4fv(PP.u.M,false,M);gl.uniform1f(PP.u.K,K_);gl.uniform1f(PP.u.R,round?1:0);
@@ -1191,7 +1203,7 @@ if(TEST)window.__bf={sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){ret
 else requestAnimationFrame(frame);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
-addEventListener('pointerdown',()=>{if(!TEST)ac()},true);
+addEventListener('pointerdown',()=>{if(!TEST)ac()},true);addEventListener('keydown',()=>{if(!TEST)ac()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!b.closest('#shopGrid'))sfx('ui')},true);
 }
 </script>
