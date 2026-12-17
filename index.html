@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.7</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.8</span></p>
   </div>
 </section>
 
@@ -216,7 +216,7 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <li><kbd>E</kbd> am Laster verkaufen</li>
       <li><kbd>R</kbd> Seilwinde: oben aufstellen (Seil hängt gerade nach unten, grab darunter), an der Winde runterlassen, unten am Seil hochziehen. <kbd>Leertaste</kbd> lässt los</li>
       <li>Vorsicht, Fallschaden! Wer tief fällt, verletzt sich. Bei einem tödlichen Sturz wachst du oben auf, und dein Rucksack ist weg</li>
-      <li><kbd>E</kbd> unten: Eimer mit deinen Funden am Seil hochschicken (Upgrade „Eimer“)</li>
+      <li><kbd>E</kbd> unten: Eimer mit deinen Funden am Seil hochschicken (Upgrade „Eimer“). Die leeren Eimer bleiben oben stehen, hol sie an der Winde mit <kbd>E</kbd> ab</li>
       <li>Am Laster steht eine Tafel mit einem Auftrag. Bring die Funde, dann gibt es einen Bonus, und der Laster holt einen neuen Auftrag</li>
       <li><kbd>Q</kbd> Erzradar zeigt Funde durch Wände</li>
       <li><kbd>H</kbd> Hilfe rufen holt dich nach oben, falls du feststeckst</li>
@@ -316,7 +316,7 @@ const UPS=[
  {k:'lamp',n:'Licht',lv:[{n:'Taschenlampe',p:0,r:7,d:'leuchtet 7 m weit'},{n:'Stirnlampe',p:100,r:11,d:'leuchtet 11 m weit'},{n:'Grubenlampe',p:700,r:16,d:'leuchtet 16 m weit'},{n:'Flutlicht-Helm',p:3000,r:24,d:'leuchtet 24 m weit'}]},
  {k:'boots',n:'Schuhe',lv:[{n:'Turnschuhe',p:0,j:1.25,d:'springen etwa 1 m hoch'},{n:'Sprungstiefel',p:250,j:2.2,d:'springen 2 m hoch'},{n:'Federstiefel',p:1500,j:3.3,d:'springen 3 m hoch'}]},
  {k:'winch',n:'Seilwinde',lv:[{n:'keine',p:0,d:'raus geht es nur zu Fuß'},{n:'Seilwinde',p:120,d:'Taste R oben: aufstellen, der Arm zeigt in deine Blickrichtung, das Seil hängt gerade nach unten. R an der Winde: runter, R unten am Seil: hoch'}]},
- {k:'bucket',n:'Eimer',need:'winch',lv:[{n:'keine',p:0,c:0,cap:0,d:'Funde trägst du selbst nach oben'},{n:'2 Eimer',p:250,c:2,cap:8,d:'je 8 Funde. Unten Taste E: Eimer füllen, er fährt am Seil hoch'},{n:'3 Eimer',p:800,c:3,cap:10,d:'je 10 Funde'},{n:'4 Eimer',p:2200,c:4,cap:12,d:'je 12 Funde'},{n:'5 Eimer',p:5000,c:5,cap:15,d:'je 15 Funde'}]},
+ {k:'bucket',n:'Eimer',need:'winch',lv:[{n:'keine',p:0,c:0,cap:0,d:'Funde trägst du selbst nach oben'},{n:'2 Eimer',p:250,c:2,cap:8,d:'je 8 Funde. Unten am Seil E: Eimer füllen, er fährt hoch. Leere Eimer oben an der Winde mit E abholen'},{n:'3 Eimer',p:800,c:3,cap:10,d:'je 10 Funde'},{n:'4 Eimer',p:2200,c:4,cap:12,d:'je 12 Funde'},{n:'5 Eimer',p:5000,c:5,cap:15,d:'je 15 Funde'}]},
  {k:'radar',n:'Erzradar',lv:[{n:'keins',p:0,d:'Funde siehst du nur beim Graben'},{n:'Erzradar',p:1200,d:'Taste Q zeigt Funde durch Wände'}]}];
 const UP=Object.fromEntries(UPS.map(u=>[u.k,u]));
 const QUAL=[{n:'Niedrig',s:.5,f:36},{n:'Mittel',s:.75,f:50},{n:'Hoch',s:1,f:66,hd:1},{n:'Ultra',s:1,f:66,hd:2}];
@@ -325,7 +325,7 @@ const QUAL=[{n:'Niedrig',s:.5,f:36},{n:'Mittel',s:.75,f:50},{n:'Hoch',s:1,f:66,h
 const SKEY='buddelfieber-v2',OKEY='buddelfieber-opt';
 let st=null;
 const freshState=seed=>({tut:0,seed,money:0,inv:{},up:{tool:0,pack:0,lamp:0,boots:0,winch:0,bucket:0,radar:0},got:[],dz:null,heart:false,earned:0,blocks:0,time:0,maxL:0,pos:null,store:{},wp:null,order:null,orderN:0,maxD:0});
-function fixState(){for(const u of UPS)if(st.up[u.k]==null)st.up[u.k]=0;st.store=st.store||{};st.orderN=st.orderN|0;if(st.maxD==null)st.maxD=LAYERS[st.maxL|0].d;if(!st.order||!st.order.items)newOrder();delete st.rope;if(st.wp&&!(typeof st.wp.x==='number'&&typeof st.wp.gy==='number'))st.wp=null}
+function fixState(){for(const u of UPS)if(st.up[u.k]==null)st.up[u.k]=0;st.store=st.store||{};st.bkTop=Math.min(st.bkTop|0,UP.bucket.lv[st.up.bucket|0].c);st.orderN=st.orderN|0;if(st.maxD==null)st.maxD=LAYERS[st.maxL|0].d;if(!st.order||!st.order.items)newOrder();delete st.rope;if(st.wp&&!(typeof st.wp.x==='number'&&typeof st.wp.gy==='number'))st.wp=null}
 const lv=k=>UP[k].lv[st.up[k]];
 const invCount=()=>Object.values(st.inv).reduce((a,b)=>a+b,0);
 const invValue=()=>Object.entries(st.inv).reduce((a,[id,n])=>a+ORE[id].v*n,0);
@@ -1257,7 +1257,7 @@ function updHud(){
  $('money').textContent=fmt(st.money);const d=depthNow();$('depth').textContent=d?`Tiefe ${d} m`:'Oberfläche';
  const n=invCount(),cap=lv('pack').cap;$('packn').textContent=`${n}/${cap}`;const bar=$('packbar').firstChild;bar.style.width=Math.min(100,n/cap*100)+'%';bar.style.background=n>=cap?'#e8574a':'';
  $('packl').innerHTML=(ORE_IDS.filter(id=>st.inv[id]).map(id=>`<div><s style="background:${ORE[id].hex}"></s>${ORE[id].n}<b>${st.inv[id]}</b></div>`).join('')||'<div style="color:#b59d7f">leer</div>')
-  +'';$('ordl').innerHTML=st.order||!truckHere()?orderHud():'';$('packl').innerHTML+=''+(storeCount()?`<div style="color:var(--gold);margin-top:4px">Eimerkiste<b>${storeCount()} · ${fmt(storeValue())}</b></div>`:'')+(st.up.bucket?`<div style="color:#b59d7f">Eimer<b>${bucketLv().c-buckets.length}/${bucketLv().c} bereit</b></div>`:'');
+  +'';$('ordl').innerHTML=st.order||!truckHere()?orderHud():'';$('packl').innerHTML+=''+(storeCount()?`<div style="color:var(--gold);margin-top:4px">Eimerkiste<b>${storeCount()} · ${fmt(storeValue())}</b></div>`:'')+(st.up.bucket?`<div style="color:#b59d7f">Eimer<b>${bkWith()} dabei${st.bkTop?' · '+st.bkTop+' oben':''}</b></div>`:'');
  $('bot').innerHTML=`<b style="color:var(--gold)">${lv('tool').n}</b> · Linksklick halten: graben · U: Upgrades · E: verkaufen${st.up.winch?' · R: Seilwinde':''}${st.up.bucket?' · E unten: Eimer':''}${st.up.radar?' · Q: Radar'+(radarCD>0?` (${Math.ceil(radarCD)})`:''):''} · H: Hilfe · F: Vollbild · P: Pause${sprint?' · <b style="color:var(--grass)">Sprint an</b>':''}`}
 function near(x,z,r){return Math.hypot(P.x-x,P.z-z)<r&&Math.abs(P.y-(S+1))<2.5}
 const atShed=()=>near(43.5,27.5,4.3),atTruck=()=>near(11.5,26.5,5.2);
@@ -1308,7 +1308,7 @@ function closeShop(){setMenu(null);lockAndFS()}
 function sell(){if(!truckHere()){note('truckaway','Der Laster ist gerade unterwegs. Er kommt gleich zurück.');return}const v=invValue()+storeValue();if(!v){note('empty',st.up.bucket?'Rucksack und Eimerkiste sind leer. Grab erst ein paar Funde aus!':'Dein Rucksack ist leer. Grab erst ein paar Funde aus!');return}const n=invCount()+storeCount(),sold={};for(const src of[st.inv,st.store])for(const id in src)sold[id]=(sold[id]|0)+src[id];addMoney(v,true);st.inv={};st.store={};const add=orderDeliver(sold);sfx('sell',n);toast(`${n} ${n===1?'Fund':'Funde'} verkauft: +${fmt(v)}`,'big');
  if(orderDone()){const b=st.order.bonus;addMoney(b,true);st.order=null;truckGo();boardDirty=true;setTimeout(()=>{sfx('chest');toast(`Auftrag erfüllt! Bonus +${fmt(b)}. Der Laster bringt die Ladung jetzt weg.`,'big')},800)}
  else if(add)setTimeout(()=>toast(`Für den Auftrag abgegeben: ${add} ${add===1?'Fund':'Funde'}.`,'small'),500);updHud();save()}
-function interact(){if(ride)return;if(atShed())openShop();else if(atTruck())sell();else if(st.up.winch&&st.wp&&depthNow()>=1)sendBucket();else if(st.up.winch&&nearWinch())winch()}
+function interact(){if(ride)return;if(atShed())openShop();else if(atTruck())sell();else if(st.up.winch&&st.wp&&depthNow()>=1)sendBucket();else if(st.up.winch&&nearWinch()){if(st.bkTop)takeBuckets();else winch()}}
 function freeAt(x,y,z){return!blocked(x,y,z)}
 function lift(msg,back){busy=true;$('fade').classList.add('on');sfx('winch');setTimeout(()=>{if(back){[P.x,P.y,P.z,P.yaw,P.pitch]=back;P.vx=P.vy=P.vz=0}else{spawn();P.z=15.5}$('fade').classList.remove('on');busy=false;if(msg)toast(msg);save()},450)}
 // ---------- Aufträge am Laster: bring bestimmte Funde, kassier einen Bonus, der Laster fährt weg und kommt mit neuem Auftrag zurück
@@ -1394,19 +1394,20 @@ function winch(){if(ride){ride=null;toast('Losgelassen.','small');return}
  placeWinch()}
 // Eimer
 const bucketLv=()=>UP.bucket.lv[st.up.bucket|0];
+const bkWith=()=>Math.max(0,bucketLv().c-(st.bkTop|0)-buckets.length);
+function takeBuckets(){const n=st.bkTop|0;if(!n)return;st.bkTop=0;ropeDirty=true;sfx('bucket');toast(`${n} leere${n===1?'n Eimer':' Eimer'} mitgenommen.`,'small');updHud();save()}
 function sendBucket(){const B=bucketLv();if(!B.c){note('nobucket','Eimer gibt es bei den Upgrades (Taste U). Mit R lässt du dich selbst hochziehen.');return}
  if(!invCount()){note('bempty','Dein Rucksack ist leer. Sammel erst Funde, dann schick sie im Eimer hoch.');return}
- if(buckets.length>=B.c){note('bbusy','Alle Eimer sind unterwegs. Gleich kommt einer zurück.');return}
+ if(bkWith()<=0){note('bbusy',(st.bkTop|0)?'Du hast keinen Eimer mehr dabei. Die leeren Eimer stehen oben an der Seilwinde, hol sie dort ab (E).':'Alle Eimer sind gerade unterwegs nach oben.');return}
  if(!nearRope()){note('farrope','Geh zum Seil der Seilwinde, dann kannst du einen Eimer einhängen.');return}
  const items={};let n=0;for(const id of ORE_IDS.slice().sort((a,b)=>ORE[b].v-ORE[a].v)){while(st.inv[id]>0&&n<B.cap){st.inv[id]--;items[id]=(items[id]||0)+1;n++}if(!st.inv[id])delete st.inv[id]}
  const w=st.wp,y0=Math.max(ropeBot+.5,P.y+1),path=[[w.x,y0,w.z],[w.x,w.gy+1.9,w.z]];
  buckets.push({path,L:cumLen(path),s:0,ph:'up',items,n,t:0});sfx('bucket');toast(`Eimer mit ${n} ${n===1?'Fund':'Funden'} fährt hoch.`,'small');updHud()}
 function bucketsTick(dt){if(!buckets.length)return;const w=st.wp;if(!w){buckets=[];return}
  for(const b of buckets){const tot=b.L[b.L.length-1];
-  if(b.ph==='up'){b.s+=6*dt;if(b.s>=tot){b.s=tot;b.ph='unload';b.t=.9;let v=0;for(const id in b.items){st.store[id]=(st.store[id]||0)+b.items[id];v+=ORE[id].v*b.items[id]}
-    toast(`Eimer ist oben: ${b.n} ${b.n===1?'Fund':'Funde'} in der Eimerkiste (${fmt(v)}).`,'small');sfx('store');updHud();save()}}
-  else if(b.ph==='unload'){b.t-=dt;if(b.t<=0){b.path=[[w.x,w.gy+1.9,w.z],[w.x,(ropeBot==null?w.gy:ropeBot)+.5,w.z]];b.L=cumLen(b.path);b.s=0;b.ph='down'}}
-  else if(b.ph==='down'){b.s+=8*dt;if(b.s>=b.L[b.L.length-1])b.done=true}}
+  if(b.ph==='up'){b.s+=6*dt;if(b.s>=tot){b.s=tot;b.done=true;st.bkTop=(st.bkTop|0)+1;let v=0;for(const id in b.items){st.store[id]=(st.store[id]||0)+b.items[id];v+=ORE[id].v*b.items[id]}
+    toast(`Eimer ist oben: ${b.n} ${b.n===1?'Fund':'Funde'} in der Eimerkiste (${fmt(v)}). Der leere Eimer wartet oben.`,'small');sfx('store');updHud();save()}}
+  }
  const was=buckets.length;buckets=buckets.filter(b=>!b.done);if(buckets.length!==was)updHud();ropeDirty=true}
 const storeCount=()=>Object.values(st.store||{}).reduce((a,b)=>a+b,0);
 const storeValue=()=>Object.entries(st.store||{}).reduce((a,[id,n])=>a+ORE[id].v*n,0);
@@ -1428,6 +1429,7 @@ function winchGeom(){const w=st&&st.up.winch?winchPose():null;if(!w){winchN=0;re
  let endY=ropeBot==null?G+.5:Math.max(ropeBot+.9,Math.min(G+1.2,ropeBot+.9));
  if(ride){const q=pathAt(ride.path,ride.L,ride.s);if(Math.hypot(q.x-pul[0],q.z-pul[2])<.3)endY=Math.min(pul[1]-.2,q.y+1.9);else endY=ride.dir<0?G+1.4:Math.max(endY,G+1.2)}
  const end=[pul[0],endY,pul[2]];ropeSeg(out,[pul[0],pul[1]-.1,pul[2]],end,.024,RC);cyl(out,end,[0,-1,0],.16,.045,6,MT,0,.8);cube(out,[end[0],end[1]-.2,end[2]],[.12,.08,.04],0,MT,0,.8);
+ for(let k=0;k<(st.bkTop|0);k++){const a=k*.52-((st.bkTop|0)-1)*.26,bx_=post[0]-dx*.55+sx*a,bz_=post[2]-dz*.55+sz*a;cyl(out,[bx_,G,bz_],[0,1,0],.34,.17,10,[.62,.64,.68],0,.7,.21);cyl(out,[bx_,G+.33,bz_],[0,1,0],.01,.2,10,[.15,.13,.11]);ropeSeg(out,[bx_-.2,G+.34,bz_],[bx_,G+.6,bz_],.012,MT);ropeSeg(out,[bx_+.2,G+.34,bz_],[bx_,G+.6,bz_],.012,MT)}
  for(const b of buckets){const q=pathAt(b.path,b.L,b.s),c=[q.x,q.y,q.z];cyl(out,[c[0],c[1]-.18,c[2]],[0,1,0],.34,.17,10,[.62,.64,.68],0,.7,.21);
   if(b.ph==='up')cyl(out,[c[0],c[1]+.1,c[2]],[0,1,0],.06,.19,8,[.5,.36,.22]);ropeSeg(out,[c[0]-.2,c[1]+.15,c[2]],[c[0],c[1]+.45,c[2]],.012,MT);ropeSeg(out,[c[0]+.2,c[1]+.15,c[2]],[c[0],c[1]+.45,c[2]],.012,MT)}
  winchN=out.length/11;if(!winchN)return;if(!winchBuf)winchBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,winchBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW)}
@@ -1690,7 +1692,7 @@ function update(dt){
   if(!ride)digUpdate(dt);tutUpdate(dt);
   const aim=$('aim');if(tgt&&tgt.ore){const T_=ORE[tgt.ore.id],tx=T_.v?`${T_.n} · ${fmt(T_.v)}`:T_.n;if(aim.textContent!==tx)aim.textContent=tx;aim.hidden=false}else aim.hidden=true;
   let pr=atShed()?'<kbd>E</kbd> Upgrades öffnen':atTruck()&&!truckHere()?'Der Laster ist unterwegs …':atTruck()?`<kbd>E</kbd> Funde verkaufen${invCount()+storeCount()?` (${fmt(invValue()+storeValue())})`:''}`:'';
-  if(ride)pr='<kbd>Leertaste</kbd> loslassen';else if(!pr&&st.up.winch){if(st.wp&&depthNow()>=1&&nearRope()){const B=bucketLv();pr='<kbd>R</kbd> hochziehen lassen'+(B.c?` · <kbd>E</kbd> Eimer hochschicken (${B.c-buckets.length} frei)`:'')}else if(st.wp&&depthNow()<1&&nearWinch())pr=ropeLen()>=3?'<kbd>R</kbd> an der Seilwinde runterlassen':'Grab direkt unter dem Seil gerade nach unten';else if(!st.wp&&depthNow()<1&&inPlot(P.x,P.z))pr='<kbd>R</kbd> Seilwinde hier aufstellen'}
+  if(ride)pr='<kbd>Leertaste</kbd> loslassen';else if(!pr&&st.up.winch){if(st.wp&&depthNow()>=1&&nearRope()){const B=bucketLv();pr='<kbd>R</kbd> hochziehen lassen'+(B.c?(bkWith()?` · <kbd>E</kbd> Eimer hochschicken (${bkWith()} dabei)`:' · keine Eimer dabei'):'')}else if(st.wp&&depthNow()<1&&nearWinch())pr=(st.bkTop?`<kbd>E</kbd> ${st.bkTop} leere${st.bkTop===1?'n Eimer':' Eimer'} mitnehmen · `:'')+(ropeLen()>=3?'<kbd>R</kbd> runterlassen':'Grab direkt unter dem Seil gerade nach unten');else if(!st.wp&&depthNow()<1&&inPlot(P.x,P.z))pr='<kbd>R</kbd> Seilwinde hier aufstellen'}
   $('prompt').hidden=!pr;if(pr&&$('prompt').innerHTML!==pr)$('prompt').innerHTML=pr;
   const dep=S+1-P.y;if(dep>(st.maxD|0))st.maxD=Math.floor(dep);let L=0;for(let i=0;i<LAYERS.length;i++)if(dep>=LAYERS[i].d+1)L=i;
   if(L>st.maxL&&note('layer',`Neue Schicht: ${LAYERS[L].n} (ab ${LAYERS[L].d} m)`,'big')){st.maxL=L;sfx('layer')}
@@ -1752,7 +1754,7 @@ function render0(){
 }
 let fovK=1.2,last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;update(dt);render();requestAnimationFrame(frame)}
-if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},get buckets(){return buckets},sendBucket,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
+if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},get buckets(){return buckets},sendBucket,takeBuckets,bkWith,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
 else requestAnimationFrame(frame);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});

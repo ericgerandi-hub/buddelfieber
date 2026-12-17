@@ -38,7 +38,7 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 ## Seilwinde und Eimer (seit Version 2.6 senkrecht)
 - `st.wp={px,pz,gy,dx,dz,x,z}`: Winde mit R oben aufstellen (`placeWinch`), Pfosten wo man steht, Arm in Blickrichtung, Seil hängt bei (x,z) senkrecht nach unten. `ropeBottom()` sucht alle 0,25 s den freien Weg nach unten (`ropeBot`), dadurch wird das Seil beim Tiefergraben länger.
 - R an der Winde (`nearWinch`) = runterlassen, R unten am Seil (`nearRope`, 1,45 m) = hochziehen (`startRide`, ohne Kollision, Ausstieg hinter dem Pfosten). Leertaste lässt los (dann gilt Fallschaden).
-- Eimer fahren senkrecht am Seil hoch/runter, liefern in `st.store`. `sell()` verkauft Rucksack + Eimerkiste.
+- Eimer fahren senkrecht am Seil hoch, liefern in `st.store` und bleiben dann oben stehen (`st.bkTop`), bis man sie an der Winde mit E holt (`takeBuckets`). Dabei: `bkWith()` = alle − oben − unterwegs. `sell()` verkauft Rucksack + Eimerkiste.
 - Fallschaden: `fallHurt(v)` bei der Landung, sichere Höhe max(3,6 m, Sprunghöhe+1,2), 14 Leben pro Meter darüber. `die()`: oben aufwachen, Rucksack weg. Leben `hp` lädt nach 4 s wieder auf, Balken `#hpbox`, roter Rand `#hurt`.
 
 ## Aufträge am Laster (seit Version 2.5)
