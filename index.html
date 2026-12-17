@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.0</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.1</span></p>
   </div>
 </section>
 
@@ -1082,12 +1082,12 @@ const rr=(k=.2)=>1+(Math.random()-.5)*k;
 function surfAt(x,y,z){const L=colsNear(x-.3,x+.3,y-.4,y+.1,z-.3,z+.3);if(L.length&&solidC(x,y-.08,z,L))return'wood';
  const m=matNear([x-.5,y-.9,z-.5],[0,0,0]);return m===1?'grass':m===10?'gravel':m===9?'crystal':m>=4&&m<=8?'stone':'dirt'}
 function step(k,v=1,o){const r=rr(),p=o&&o.pan!=null?o:{pan:(Math.random()-.5)*.2};
- if(k==='grass'){nz(.12,.5*v,'bandpass',2400*r,.6,0,1300,p);nz(.08,.22*v,'lowpass',520*r,.7,0,0,p);thump(95*r,.07,.07*v,0,p)}
- else if(k==='gravel'){for(let i=0;i<6;i++)nz(.035,.35*v,'bandpass',2200+Math.random()*2800,1.5,i*.012+Math.random()*.006,0,p);nz(.09,.25*v,'lowpass',800,.7,0,0,p);thump(85*r,.06,.06*v,0,p)}
+ if(k==='grass'){nz(.09,.16*v,'bandpass',1300*r,.8,0,700,p);nz(.09,.3*v,'lowpass',480*r,.7,0,0,p);thump(95*r,.08,.09*v,0,p)}
+ else if(k==='gravel'){for(let i=0;i<5;i++)nz(.03,.2*v,'bandpass',1600+Math.random()*1800,1.8,i*.012+Math.random()*.006,0,p);nz(.09,.25*v,'lowpass',800,.7,0,0,p);thump(85*r,.06,.06*v,0,p)}
  else if(k==='stone'){v*=1.5;nz(.06,.45*v,'bandpass',1600*r,1.3,0,0,p);thump(150*r,.05,.09*v,0,p);tone(2600*r,.03,'triangle',.012*v,0,0,p)}
  else if(k==='crystal'){v*=1.6;nz(.06,.4*v,'bandpass',1800*r,1.3,0,0,p);tone(2100*r+Math.random()*900,.18,'sine',.022*v,0,0,p);tone(3300*r,.1,'sine',.01*v,.01,0,p)}
  else if(k==='wood'){v*=1.3;tone(160*r,.11,'triangle',.13*v,0,0,p);tone(320*r,.06,'triangle',.05*v,0,0,p);nz(.05,.25*v,'bandpass',1100*r,1.2,0,0,p)}
- else{nz(.1,.42*v,'lowpass',850*r,.8,0,380,p);thump(80*r,.09,.1*v,0,p);nz(.04,.12*v,'bandpass',2200*r,1,.01,0,p)}}
+ else{nz(.1,.4*v,'lowpass',700*r,.8,0,320,p);thump(80*r,.09,.11*v,0,p)}}
 
 // Graben: Werkzeug-Anschlag plus Material
 function digSnd(m,t,v=1,o){const r=rr(),hard=m>=4&&m<=8,cry=m===9,p=o||{pan:(Math.random()-.5)*.3};
@@ -1154,7 +1154,7 @@ function audioTick(dt){if(!AU)return;const a=AU.a,t=a.currentTime;
  if(outd>.25){ambBird-=dt;if(ambBird<=0){ambBird=2.5+Math.random()*6;bird(outd*mm)}}
  if(inGame&&cave>.12){ambDrip-=dt;if(ambDrip<=0){ambDrip=2+Math.random()*6;drip(cave*mm)}}
  if(inGame&&dep>30){ambRumble-=dt;if(ambRumble<=0){ambRumble=18+Math.random()*30;rumble(clamp((dep-30)/50,.35,1)*mm)}}
- const sp=Math.hypot(P.vx,P.vz),ru=inGame&&!menu?clamp((sp-4.9)/1.4,0,1)*.08+clamp((-P.vy-8)/18,0,1)*.22:0;
+ const sp=Math.hypot(P.vx,P.vz),ru=inGame&&!menu?clamp((-P.vy-12)/18,0,1)*.16:0;
  AU.rushG.gain.setTargetAtTime(ru,t,.12);AU.rushF.frequency.setTargetAtTime(700+sp*90-Math.min(0,P.vy)*40,t,.2)}
 
 // ---------- Partikel, Radar, fliegende Funde
