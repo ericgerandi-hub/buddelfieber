@@ -46,3 +46,8 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - `sell()` zählt verkaufte Funde (Rucksack + Eimerkiste) per `orderDeliver` zum Auftrag. Fertig → Bonus, `truckGo()`.
 - Laster: eigener Puffer (`truckBuf`, lokal `truckLocal`), `truckTick` fährt nach +z über den Hügel weg (Neigung aus dem Gelände) und rückwärts piepend zurück, Hupe, neuer Auftrag. Kollisionskasten `truckCol.off`, solange er weg ist (`colsNear` überspringt `off`).
 - Tafel: Canvas-Textur `boardCanvas()` bei x=15.6 neben dem Laster, neu zeichnen über `boardDirty`. HUD-Liste `#ordl`.
+
+## Grabzone (seit Version 2.7)
+- `DX0..DX1`/`DZ0..DZ1` (3..52): unter dem Acker jede Tiefe, sonst nur unterhalb `CRUST[x+z*W]` = Geländehöhe − 4 m (Wiese, Schuppen, Haus bleiben heil). `canDig(x,y,z)` prüft das, `rawCarve` hält sich daran.
+- Funde unter der Wiese kommen aus einem zweiten Zufall (`seed^0x5bd1e995`) und werden hinten angehängt, damit die Nummern der alten Funde (`st.got`) gleich bleiben. Abstandsprüfung dort über ein Raster (`hash`), sonst wäre es zu langsam.
+- Speichern: `packDens()` = ganze Zone, lauflängen-kodiert mit Präfix `R2:` (typisch wenige KB). `unpackDens` liest auch das alte Format (nur Acker, feste Länge `RN`).

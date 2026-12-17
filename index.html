@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.6</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.7</span></p>
   </div>
 </section>
 
@@ -334,8 +334,16 @@ let opt={q:1,sens:1,snd:true,vol:.8,inv:false,fs:true};
 try{Object.assign(opt,JSON.parse(localStorage.getItem(OKEY))||{})}catch(e){}
 function saveOpt(){try{localStorage.setItem(OKEY,JSON.stringify(opt))}catch(e){}}
 const RY0=3,RY1=S+2,RN=(PX1-PX0+1)*(PZ1-PZ0+1)*(RY1-RY0+1);
-function packDens(){const u=new Uint8Array(RN);let k=0;for(let y=RY0;y<=RY1;y++)for(let z=PZ0;z<=PZ1;z++)for(let x=PX0;x<=PX1;x++)u[k++]=Math.round(clamp(dens[I(x,y,z)],-1,1)*127)+128;let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
-function unpackDens(b){try{const s=atob(b);if(s.length!==RN)return;let k=0;for(let y=RY0;y<=RY1;y++)for(let z=PZ0;z<=PZ1;z++)for(let x=PX0;x<=PX1;x++)dens[I(x,y,z)]=(s.charCodeAt(k++)-128)/127}catch(e){}}
+// Grabzone: unter dem Acker jede Tiefe, unter der Wiese ab 4 m unter der Oberfläche (CRUST), bis kurz vor den Rand der Welt
+const DX0=3,DX1=W-4,DZ0=3,DZ1=D-4,CRUST=new Float32Array(W*D);
+const inZone=(x,z)=>{const xi=Math.round(x),zi=Math.round(z);return xi>=DX0&&xi<=DX1&&zi>=DZ0&&zi<=DZ1};
+function canDig(x,y,z){if(!inZone(x,z))return false;return inPlot(x,z)||y<CRUST[Math.round(x)+Math.round(z)*W]-.2}
+function packDens(){const out=[];let prev=-1,run=0;const push=()=>{while(run>0){const c=Math.min(run,255);out.push(c,prev);run-=c}};
+ for(let y=RY0;y<=RY1;y++)for(let z=DZ0;z<=DZ1;z++)for(let x=DX0;x<=DX1;x++){const v=Math.round(clamp(dens[I(x,y,z)],-1,1)*127)+128;if(v===prev)run++;else{push();prev=v;run=1}}push();
+ const u=new Uint8Array(out);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return'R2:'+btoa(s)}
+function unpackDens(b){try{if(typeof b!=='string')return;if(b.startsWith('R2:')){const s=atob(b.slice(3));let k=0,left=0,val=0;
+  for(let y=RY0;y<=RY1;y++)for(let z=DZ0;z<=DZ1;z++)for(let x=DX0;x<=DX1;x++){if(!left){if(k>=s.length)return;left=s.charCodeAt(k++);val=s.charCodeAt(k++)}dens[I(x,y,z)]=(val-128)/127;left--}return}
+ const s=atob(b);if(s.length!==RN)return;let k=0;for(let y=RY0;y<=RY1;y++)for(let z=PZ0;z<=PZ1;z++)for(let x=PX0;x<=PX1;x++)dens[I(x,y,z)]=(s.charCodeAt(k++)-128)/127}catch(e){}}
 function save(){if(!st||!started||(MP.on&&MP.role==='guest'))return;st.pos=[P.x,P.y,P.z,P.yaw,P.pitch];st.dz=packDens();try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s.seed==='number'&&s.up&&Array.isArray(s.got))return s}catch(e){}return null}
 
@@ -352,14 +360,15 @@ function dOut(x,z){return Math.max(Math.max(PX0-1-x,0,x-PX1-1),Math.max(PZ0-1-z,
 function groundH(x,z){const e=dOut(x,z)-9;return e>0?S+1+Math.min(8,e*.62+(n2(x*.21,z*.21)-.3)*2.2*Math.min(1,e/3)):S+1}
 function box(x0,y0,z0,x1,y1,z1,id){for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(x>=0&&x<W&&z>=0&&z<D&&y>=0&&y<H)sb[I(x,y,z)]=id}
 function rawCarve(cx,cy,cz,R,maxH){
- const x0=Math.max(PX0,Math.floor(cx-R-1)),x1=Math.min(PX1,Math.ceil(cx+R+1)),y0=Math.max(RY0,Math.floor(cy-R-1)),y1=Math.min(RY1,Math.ceil(cy+R+1)),z0=Math.max(PZ0,Math.floor(cz-R-1)),z1=Math.min(PZ1,Math.ceil(cz+R+1));let ch=0;
- for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const i=I(x,y,z),m=MATS[mat[i]];if(m&&m.h>maxH)continue;const sd=Math.hypot(x-cx,y-cy,z-cz)-R;if(sd<dens[i]){if(dens[i]>0&&sd<=0)ch++;dens[i]=Math.max(-1,sd)}}
+ const x0=Math.max(DX0,Math.floor(cx-R-1)),x1=Math.min(DX1,Math.ceil(cx+R+1)),y0=Math.max(RY0,Math.floor(cy-R-1)),y1=Math.min(RY1,Math.ceil(cy+R+1)),z0=Math.max(DZ0,Math.floor(cz-R-1)),z1=Math.min(DZ1,Math.ceil(cz+R+1));let ch=0;
+ for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if((x<PX0||x>PX1||z<PZ0||z>PZ1)&&y>CRUST[x+z*W])continue;const i=I(x,y,z),m=MATS[mat[i]];if(m&&m.h>maxH)continue;const sd=Math.hypot(x-cx,y-cy,z-cz)-R;if(sd<dens[i]){if(dens[i]>0&&sd<=0)ch++;dens[i]=Math.max(-1,sd)}}
  return[x0,y0,z0,x1,y1,z1,ch]}
 function gen(seed){
  const r=rng(seed);setNoise(seed);sb.fill(0);ores=[];trees=[];
  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const h=groundH(x,z);
   const pth=h<S+1.5&&!inPlot(x,z)&&onPath(x,z,1.05);
   for(let y=0;y<H;y++){const i=I(x,y,z);dens[i]=clamp(h-y,-1,1);mat[i]=y>h+1.5?0:y<=2?8:(h-y<(h>S+1.2?3.2:1.3)?(pth?10:1):(y>S?2:layerId(x,y,z)))}}
+ for(let z=0;z<D;z++)for(let x=0;x<W;x++)CRUST[x+z*W]=inPlot(x,z)?1e9:groundH(x,z)-4;
  // Kristallhöhle
  for(let y=3;y<=VC[1]+7;y++)for(let z=VC[2]-7;z<=VC[2]+7;z++)for(let x=VC[0]-7;x<=VC[0]+7;x++){const i=I(x,y,z),dd=Math.hypot(x-VC[0],(y-VC[1])*1.12,z-VC[2]);if(dd<VR)dens[i]=Math.max(-1,Math.min(dens[i],dd-VR));if(dd<VR+1.7)mat[i]=9}
  for(let y=3;y<=8;y++)for(let z=VC[2]-2;z<=VC[2]+2;z++)for(let x=VC[0]-2;x<=VC[0]+2;x++){const i=I(x,y,z);dens[i]=Math.max(dens[i],clamp(1.35-Math.hypot(x-VC[0],y-5,z-VC[2]),-1,1))}
@@ -374,6 +383,19 @@ function gen(seed){
  add(20,VC[0],7.05,VC[2],.7);
  for(let k=0;k<7400;k++){const d=k<2400?.5+r()*20:20+r()*125,x=PX0+.3+r()*(PX1-PX0-.6),z=PZ0+.3+r()*(PZ1-PZ0-.6),y=S+1-d;if(Math.hypot(x-VC[0],y-VC[1],z-VC[2])<VR+1.6)continue;
   const mi=mat[I(Math.round(x),Math.round(y),Math.round(z))],m=mi>1?MATS[mi]:MATS[2],g=.45+r()*.2,o=add(21,x,y,z,.16+r()*.24);o.col=[m.f[0]*.45+g*.55,m.f[1]*.45+g*.53,m.f[2]*.45+g*.5]}
+ // Funde unter der Wiese (eigener Zufall, damit die alten Funde ihre Nummern behalten)
+ {const r2=rng((seed^0x5bd1e995)>>>0),hash=new Map(),key=(x,y,z)=>((Math.floor(x)+64)*512+(Math.floor(y)+8))*512+Math.floor(z)+64;
+  const hadd=o=>{const k=key(o.x,o.y,o.z);let a=hash.get(k);if(!a)hash.set(k,a=[]);a.push(o)};for(const o of ores)if(o.id!==21)hadd(o);
+  const ok2=(x,y,z,md)=>{if(Math.hypot(x-VC[0],y-VC[1],z-VC[2])<VR+1.8)return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const L=hash.get(key(x+a,y+b,z+c));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y,o.z-z)<md)return false}return true};
+  const outer=()=>{for(let t=0;t<30;t++){const x=DX0+1+r2()*(DX1-DX0-2),z=DZ0+1+r2()*(DZ1-DZ0-2);if(!inPlot(x,z))return[x,z]}return null};
+  const cr=(x,z)=>CRUST[Math.round(x)+Math.round(z)*W];
+  const add2=(id,x,y,z,rad)=>{const o={id,x,y,z,r:rad,sd:(r2()*1e9)|0,alive:true,i:ores.length};ores.push(o);hadd(o);return o};
+  for(const[id,d0,d1,n,s0,s1]of OT)for(let k=0;k<Math.round(n*4.5);k++){const q=outer();if(!q)continue;const cy=S+1-(d0+r2()*(d1-d0)),m=s0+Math.floor(r2()*(s1-s0+1));
+   for(let j=0;j<m;j++){const x=clamp(q[0]+(r2()-.5)*1.8,DX0+.5,DX1-.5),y=clamp(cy+(r2()-.5)*1.6,4,S-.4),z=clamp(q[1]+(r2()-.5)*1.8,DZ0+.5,DZ1-.5);
+    if(inPlot(x,z)||y>cr(x,z)-.7)continue;if(ok2(x,y,z,.85))add2(id,x,y,z,id===17?.44:.3+r2()*.14)}}
+  for(let k=0;k<14;k++){const q=outer();if(!q)continue;const y=S+1-(8+r2()*125);if(y>cr(q[0],q[1])-1.2)continue;if(ok2(q[0],y,q[1],1.1))add2(18,q[0],y,q[1],.5)}
+  for(let k=0;k<9000;k++){const q=outer();if(!q)continue;const x=q[0],z=q[1],y=S+1-(4.5+r2()*140);if(y<4||y>cr(x,z)-.4||Math.hypot(x-VC[0],y-VC[1],z-VC[2])<VR+1.6)continue;
+   const mi=mat[I(Math.round(x),Math.round(y),Math.round(z))],m=mi>1?MATS[mi]:MATS[2],g=.45+r2()*.2,o=add2(21,x,y,z,.16+r2()*.24);o.col=[m.f[0]*.45+g*.55,m.f[1]*.45+g*.53,m.f[2]*.45+g*.5]}}
  // angefangenes Loch vom Vorbesitzer
  for(const[x,y,z,R]of[[28.5,S+3.2,28,3.6],[25.8,S+2.6,30,2.6],[31.2,S+2.8,26.2,2.8],[28.2,S+1.2,28.6,2.1],[29.8,S+.6,29.6,1.5]])rawCarve(x,y,z,R,1.5);
  for(const o of ores)if(o.alive&&o.id!==19&&o.id!==20&&sD(o.x,o.y,o.z)<-.05)settle(o,true);
@@ -1028,7 +1050,7 @@ function moveV(d){if(!d)return;if(!blocked(P.x,P.y+d,P.z)){P.y+=d;return}
  let lo=0,hi=1;for(let i=0;i<8;i++){const m=(lo+hi)/2;if(blocked(P.x,P.y+d*m,P.z))hi=m;else lo=m}P.y+=d*lo;if(d<0)P.onG=true;P.vy=0}
 function snap(){for(let s=.04;s<=.4;s+=.04)if(blocked(P.x,P.y-s,P.z)){let lo=s-.04,hi=s;for(let i=0;i<6;i++){const m=(lo+hi)/2;if(blocked(P.x,P.y-m,P.z))hi=m;else lo=m}P.y-=lo;P.onG=true;P.vy=0;return}}
 function boxedIn(){for(let i=0;i<8;i++){const a=i/8*Math.PI*2,dx=Math.cos(a)*.22,dz=Math.sin(a)*.22;for(const h of[0,.15,.3])if(!blocked(P.x+dx,P.y+h,P.z+dz))return false}return true}
-function freeMe(){if(!inPlot(P.x,P.z)){spawn();return}carve([P.x,P.y+.55,P.z],1.15,5);carve([P.x,P.y+1.35,P.z],1.15,5);toast('Du warst eingeklemmt und hast dich freigebuddelt.','small')}
+function freeMe(){if(!canDig(P.x,P.y+.6,P.z)){spawn();return}carve([P.x,P.y+.55,P.z],1.15,5);carve([P.x,P.y+1.35,P.z],1.15,5);toast('Du warst eingeklemmt und hast dich freigebuddelt.','small')}
 function unstick(){if(!blocked(P.x,P.y,P.z))return true;
  for(let dy=0;dy<=4;dy+=.1)for(const rr of[0,.4,.8,1.2,1.8,2.5])for(let i=0;i<(rr?12:1);i++){const a=i/12*Math.PI*2,x=P.x+Math.cos(a)*rr,z=P.z+Math.sin(a)*rr;if(!blocked(x,P.y+dy,z)){P.x=x;P.y+=dy;P.z=z;P.vx=P.vy=P.vz=0;return true}}
  return false}
@@ -1432,7 +1454,7 @@ function collect(o){if(!o.alive)return;o.alive=false;st.got.push(o.i);cOf(Math.f
  if(T_.chest){const g=Math.round(60+(S+1-o.y)*14+Math.random()*80);addMoney(g);sfx('chest');toast(`Schatzkiste! +${fmt(g)}`,'big')}
  else if(T_.heart){st.heart=true;addMoney(50000);sfx('heart');if(MP.on){if(MP.role==='guest')NET.toHost({t:'heart'});else mpSay(`${MP.name} hat den Herzkristall gefunden!`)}const m=Math.floor(st.time/60);$('stats').textContent=`${st.blocks} Grabungen · ${fmt(st.earned)} verdient · ${m} ${m===1?'Minute':'Minuten'}`;setTimeout(()=>{setMenu('end');save()},900)}
  else{st.inv[o.id]=(st.inv[o.id]||0)+1;sfx('pick',o.id);toast(`+1 ${T_.n} (${fmt(T_.v)})`,'small',1600)}}
-function carve(c,R,maxH){const b=rawCarve(c[0],c[1],c[2],R,maxH);markT(b[0],b[1],b[2],b[3],b[4],b[5]);st.blocks++;if(MP.on)mpSend({t:'c',c:[+c[0].toFixed(3),+c[1].toFixed(3),+c[2].toFixed(3)],R,h:maxH});if(!b[6]&&c[1]>3.5&&!(c[0]>PX0+1&&c[0]<PX1-1&&c[2]>PZ0+1&&c[2]<PZ1-1))note('own','Hier ist die Grundstücksgrenze.');
+function carve(c,R,maxH){const b=rawCarve(c[0],c[1],c[2],R,maxH);markT(b[0],b[1],b[2],b[3],b[4],b[5]);st.blocks++;if(MP.on)mpSend({t:'c',c:[+c[0].toFixed(3),+c[1].toFixed(3),+c[2].toFixed(3)],R,h:maxH});if(!b[6]&&c[1]>3.5&&!canDig(c[0],c[1],c[2]))note('own','Weiter geht es hier nicht.');
  let full=false;const cap=lv('pack').cap;
  nearOres(Math.floor(c[0]),Math.floor(c[1]),Math.floor(c[2]),o=>{if(!o.alive||Math.abs(o.x-c[0])>R+1.5||Math.abs(o.y-c[1])>R+1.5||Math.abs(o.z-c[2])>R+1.5)return;
   const free=o.loose?Math.hypot(o.x-c[0],o.y-c[1],o.z-c[2])<R:sD(o.x,o.y,o.z)<-.05;
@@ -1448,7 +1470,7 @@ function digUpdate(dt){
  if(tgt.ore){const o=tgt.ore,hd=oreHard(o),T_=ORE[o.id];if(hd>tl.max){note('hard',`${T_.n} steckt zu fest. Dafür brauchst du ${UPS[0].lv.find(l=>l.max>=hd).a}.`);dg.p=0;return}
   if(needsSpace(o)&&invCount()>=lv('pack').cap){note('full','Rucksack voll! Verkauf deine Funde am roten Laster.');dg.p=0;return}
   if(dg.o!==o){dg.o=o;dg.p=0;chipT=0}digAct=true;chipT-=dt;if(chipT<=0){chipT=.2;if((st.up.tool|0)<2)sfx('chip')}dg.p+=dt/Math.max(.15,.32*hd/tl.sp);if(Math.random()<dt*8)clumps([o.x,o.y,o.z],ORE[o.id].f,1,1.5);if(dg.p>=1){collect(o);dg.p=0;dg.o=null}return}
- dg.o=null;const p=tgt.p;if(!inPlot(p[0],p[2])){note('own','Das gehört nicht mehr zu deinem Grundstück.');dg.p=0;return}
+ dg.o=null;const p=tgt.p;if(!canDig(p[0],p[1],p[2])){note('own',!inZone(p[0],p[2])?'Hier ist das Ende der Welt. Weiter geht es nicht.':'Außerhalb vom Zaun darfst du erst ab 4 m Tiefe graben, damit die Wiese oben heil bleibt.');dg.p=0;return}
  const m=matNear(p,camDir),M_=MATS[m]||MATS[2];if(M_.h>=99){note('own','Grundgestein. Tiefer geht es nicht.');dg.p=0;return}
  if(M_.h>tl.max){note('hard',`${M_.n} ist zu hart! Dafür brauchst du ${UPS[0].lv.find(l=>l.max>=M_.h).a}.`);dg.p=0;return}
  dg.p+=dt/Math.max(.08,.24*M_.h/tl.sp);digAct=true;
