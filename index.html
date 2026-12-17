@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.3</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.4</span></p>
   </div>
 </section>
 
@@ -1059,13 +1059,9 @@ function audioInit(a){
  const c2F=filt('bandpass',62,4),c2G=a.createGain();c2G.gain.value=.08;loop(brown).connect(c2F).connect(c2G).connect(caveG);
  // Fahrtwind beim Sprinten und Fallen
  const rushF=filt('bandpass',900,.6),rushG=a.createGain();rushG.gain.value=0;loop(white).connect(rushF).connect(rushG).connect(sfxB);
- // Maschinen beim Graben (Presslufthammer, Bohrer, Plasma)
+ // Maschinen beim Graben (Presslufthammer, Bohrer, Plasma) spielen Schleifen aus der Klangbank
  const dOut=a.createGain();dOut.gain.value=0;dOut.connect(sfxB);
- const dF=filt('bandpass',1300,.9),dAM=a.createGain();dAM.gain.value=.5;loop(white).connect(dF).connect(dAM).connect(dOut);
- const dL=lfo(24,.5,dAM.gain,'square');
- const mo=a.createOscillator();mo.type='sawtooth';mo.frequency.value=60;const mF=filt('lowpass',900,.8),mG=a.createGain();mG.gain.value=0;mo.connect(mF).connect(mG).connect(dOut);mo.start();
- const vib=lfo(6,0,mo.frequency);
- AU={a,white,brown,master,sfxB,amb,send,dripB,outG,caveG,rushF,rushG,dOut,dF,dAM,dL,mo,mF,mG,vib,tool:-1,digOn:false};
+ AU={a,white,brown,master,sfxB,amb,send,dripB,outG,caveG,rushF,rushG,dOut,S:null,dsrc:null,tool:-1,digOn:false};setTimeout(()=>{if(AU&&AU.a===a){AU.S=digBank(a);AU.tool=-1}},30);
 }
 function route(n,o){const a=AU.a,d=(o&&o.dest)||AU.sfxB;if(o&&o.pan){const p=a.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);n.connect(p).connect(d)}else n.connect(d)}
 // Ton mit Hüllkurve; o: {dest, pan, ft (Filtertyp), ff, fq}
@@ -1094,21 +1090,63 @@ function step(k,v=1,o){const r=rr(),p=o&&o.pan!=null?o:{pan:(Math.random()-.5)*.
  else{nz(.1,.4*v,'lowpass',700*r,.8,0,320,p);thump(80*r,.09,.11*v,0,p)}}
 
 // Graben: Werkzeug-Anschlag plus Material
-function digSnd(m,t,v=1,o){const r=rr(),hard=m>=4&&m<=8,cry=m===9,p=o||{pan:(Math.random()-.5)*.3};
- if(t===0){nz(.17,.5*v,'bandpass',1250*r,.9,0,600,p);thump(110*r,.08,.08*v,0,p);if(hard)tone(1500*r,.06,'triangle',.03*v,0,0,p)}
- else if(t===1){metal(1650*r,.26,.05*v,0,p);nz(.05,.45*v,'bandpass',2600*r,1.3,0,0,p)}
- else if(t>=2){nz(.07,.35*v,'bandpass',1800*r,1.2,0,0,p);if(t===4){tone(900*r,.13,'sawtooth',.02*v,0,2600*r,Object.assign({ft:'bandpass',ff:1600,fq:1.5},p));nz(.12,.15*v,'highpass',5000,.7,0,0,p)}}
- else nz(.12,.4*v,'bandpass',1200*r,.9,0,600,p);
- if(cry){for(let i=0;i<4;i++)tone(2200+Math.random()*2600,.2+Math.random()*.15,'sine',.026*v,.03+i*.035,0,p)}
- else if(hard){for(let i=0;i<5;i++)nz(.035,.4*v,'bandpass',1400+Math.random()*2400,1.6,.03+i*.028+Math.random()*.02,0,p);nz(.28,.22*v,'lowpass',600,.7,.05,0,p)}
- else{nz(.24,.4*v,'lowpass',520*r,.7,.04,240,p);thump(70*r,.13,.09*v,.05,p)}}
-const DL=[null,null,{ft:'bandpass',f:1300,q:.9,lf:24,lt:'square',ld:.5,mt:'sawtooth',mf:52,mv:.07,mc:500,vb:0,ng:.2},
- {ft:'bandpass',f:2800,q:2.2,lf:0,lt:'sine',ld:0,mt:'sawtooth',mf:185,mv:.05,mc:1400,vb:3,ng:.16},
- {ft:'highpass',f:3800,q:.7,lf:9,lt:'sine',ld:.25,mt:'sine',mf:430,mv:.06,mc:3000,vb:28,ng:.075}];
-function digLoop(on){if(!AU)return;const a=AU.a,t=a.currentTime,ti=st.up.tool|0,c=DL[ti];if(!c)on=false;
- if(c&&AU.tool!==ti){AU.tool=ti;AU.dF.type=c.ft;AU.dF.frequency.value=c.f;AU.dF.Q.value=c.q;AU.dL.o.type=c.lt;AU.dL.o.frequency.value=c.lf||1;AU.dL.g.gain.value=c.ld;AU.dAM.gain.value=c.ld?.5:1;AU.mo.type=c.mt;AU.mF.frequency.value=c.mc;AU.mG.gain.value=c.mv;AU.vib.g.gain.value=c.vb;AU.vib.o.frequency.value=ti===4?7:5}
- if(on&&!AU.digOn&&c){AU.mo.frequency.cancelScheduledValues(t);AU.mo.frequency.setValueAtTime(c.mf*.55,t);AU.mo.frequency.setTargetAtTime(c.mf,t,.09)}
- if(on!==AU.digOn){AU.digOn=on;AU.dOut.gain.cancelScheduledValues(t);AU.dOut.gain.setTargetAtTime(on&&c?c.ng:0,t,on?.03:.07)}}
+// Grabgeräusche als kleine, live berechnete Aufnahmen (mehrere Varianten, damit es nicht immer gleich klingt)
+function digBank(a){const sr=a.sampleRate,R=Math.random,N=s=>Math.floor(s*sr);
+ const mk=(dur,fill)=>{const n=Math.ceil(dur*sr),b=a.createBuffer(1,n,sr),d=b.getChannelData(0);fill(d,n);let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));if(pk>0)for(let i=0;i<n;i++)d[i]*=.9/pk;
+  const f=Math.min(n,N(.004));for(let i=0;i<f;i++)d[n-1-i]*=i/f;return b};
+ const lp=(d,f)=>{const k=1-Math.exp(-2*Math.PI*f/sr);let y=0;for(let i=0;i<d.length;i++){y+=k*(d[i]-y);d[i]=y}};
+ const hp=(d,f)=>{const k=1-Math.exp(-2*Math.PI*f/sr);let y=0;for(let i=0;i<d.length;i++){y+=k*(d[i]-y);d[i]-=y}};
+ const grains=(d,t0,t1,cnt,amp,l0,l1,wrap)=>{for(let g=0;g<cnt;g++){const t=t0+Math.floor(Math.pow(R(),1.5)*(t1-t0)),L=Math.max(8,N(l0+R()*(l1-l0))),A=amp*(.3+.7*R())*Math.pow(1-(t-t0)/(t1-t0+1),1.1);
+  for(let i=0;i<L;i++){let j=t+i;if(j>=d.length){if(!wrap)break;j-=d.length}d[j]+=(R()*2-1)*A*Math.sin(Math.PI*i/L)}}};
+ const thud=(d,f0,f1,dec,amp,at=0)=>{let ph=0;const s=N(at);for(let i=0;s+i<d.length;i++){const t=i/sr,f=f1+(f0-f1)*Math.exp(-t*35);ph+=2*Math.PI*f/sr;const e=Math.min(1,t/.002)*Math.exp(-t/dec);if(t>.02&&e<1e-4)break;d[s+i]+=Math.sin(ph)*e*amp}};
+ const ping=(d,f,dec,amp,at=0)=>{const s=N(at),P_=[[1,1],[2.71,.4],[4.93,.2],[7.2,.1]].filter(q=>f*q[0]<sr*.45);for(let i=0;s+i<d.length;i++){const t=i/sr;if(t>dec*9)break;let v=0;for(const[m,w]of P_)v+=Math.sin(2*Math.PI*f*m*t)*w*Math.exp(-t*(1+m*.5)/dec);d[s+i]+=v*amp*Math.min(1,t/.0008)}};
+ const layer=(n,fn)=>{const x=new Float32Array(n);fn(x);return x};
+ const S={soft:[],hard:[],pickSoft:[],pickHard:[],crumble:[],chip:[],chipHard:[]};
+ for(let v=0;v<5;v++){
+  // Spaten in Erde: Stich, knirschende Körnchen, rieselnde Erde
+  S.soft.push(mk(.42,(d,n)=>{const c=layer(n,x=>{grains(x,N(.003),N(.15),60,1,.0012,.005);lp(x,2000+R()*600);lp(x,2600);hp(x,170)});
+   const s=layer(n,x=>{for(let i=N(.05);i<n;i++){const t=i/sr-.05;x[i]=(R()*2-1)*Math.min(1,t/.05)*Math.exp(-t/.1)*(.55+.45*Math.sin(t*90+R()))}lp(x,650);lp(x,800)});
+   for(let i=0;i<n;i++)d[i]=c[i]*1.5+s[i]*.9;thud(d,140+R()*30,72,.055,.42)}));
+  // Spaten auf Stein: Kratzen, heller Klang vom Blatt, kleine Brocken
+  S.hard.push(mk(.42,(d,n)=>{const c=layer(n,x=>{grains(x,0,N(.08),40,1,.0008,.003);lp(x,3600);lp(x,4200);hp(x,600)});
+   const sc=layer(n,x=>{for(let i=0;i<N(.08);i++){const t=i/sr;x[i]=(R()*2-1)*Math.exp(-t/.028)}lp(x,2800);lp(x,3200);hp(x,1000)});
+   const cr=layer(n,x=>{grains(x,N(.06),N(.32),28,.6,.002,.007);lp(x,2300);hp(x,260)});
+   for(let i=0;i<n;i++)d[i]=c[i]*.7+sc[i]*.55+cr[i]*.5;ping(d,1600+R()*300,.07,.14);thud(d,150,90,.03,.25)}));
+  // Spitzhacke in Erde: kräftiger dumpfer Schlag, kurzes Knirschen
+  S.pickSoft.push(mk(.36,(d,n)=>{const c=layer(n,x=>{grains(x,N(.002),N(.11),45,1,.001,.004);lp(x,2600);hp(x,220)});
+   const s=layer(n,x=>{for(let i=N(.03);i<n;i++){const t=i/sr-.03;x[i]=(R()*2-1)*Math.min(1,t/.03)*Math.exp(-t/.08)}lp(x,700)});
+   for(let i=0;i<n;i++)d[i]=c[i]*1.4+s[i]*.7;thud(d,165+R()*25,80,.06,.6);ping(d,900+R()*120,.03,.05)}));
+  // Spitzhacke auf Stein: Metall auf Fels, Splitter, Brocken
+  S.pickHard.push(mk(.5,(d,n)=>{const c=layer(n,x=>{grains(x,0,N(.05),30,1,.0006,.0025);lp(x,4500);hp(x,1000)});
+   const cr=layer(n,x=>{grains(x,N(.04),N(.38),34,.7,.002,.008);lp(x,2200);hp(x,250)});
+   for(let i=0;i<n;i++)d[i]=c[i]*.6+cr[i]*.7;ping(d,1900+R()*350,.1,.2);thud(d,170,95,.03,.4)}));
+  // Brocken fallen (für die Maschinen)
+  S.crumble.push(mk(.38,(d,n)=>{const c=layer(n,x=>{grains(x,N(.01),N(.34),40,1,.0015,.007);lp(x,1900);hp(x,200)});for(let i=0;i<n;i++)d[i]=c[i];thud(d,80,50,.05,.25,.02)}));
+  // kleines Knirschen beim Freilegen von Funden
+  S.chip.push(mk(.14,(d,n)=>{grains(d,0,N(.07),18,1,.001,.004);lp(d,2600);hp(d,250);thud(d,130,70,.03,.4)}));
+  S.chipHard.push(mk(.2,(d,n)=>{grains(d,0,N(.05),14,.7,.0008,.003);lp(d,5000);hp(d,900);ping(d,2300+R()*300,.06,.3)}))}
+ // Dauergeräusche als nahtlose 1-Sekunden-Schleifen
+ S.jack=mk(1,(d,n)=>{const hits=26,per=n/hits;for(let k=0;k<hits;k++){const at=k*per/sr+(R()-.5)*.002;thud(d,95,55,.012,.8,at);ping(d,880+R()*60,.018,.18,at);
+   const s=N(at);for(let i=0;i<N(.003);i++){const j=(s+i)%n;d[j]+=(R()*2-1)*.6*(1-i/N(.003))}}
+  const h=layer(n,x=>{for(let i=0;i<n;i++)x[i]=(R()*2-1)*(.6+.4*Math.sin(2*Math.PI*26*i/n))});hp(h,1500);lp(h,5000);for(let i=0;i<n;i++)d[i]+=h[i]*.12;
+  const g=layer(n,x=>{grains(x,0,n,220,.5,.002,.006,true);lp(x,1800);hp(x,200)});for(let i=0;i<n;i++)d[i]+=g[i]*.35});
+ S.drill=mk(1,(d,n)=>{for(let i=0;i<n;i++){const t=i/n,w=1+.04*Math.sin(2*Math.PI*3*t);let v=0;for(let h=1;h<=6;h++)v+=Math.sin(2*Math.PI*150*h*t+h)*(1/h)*(h===2?1.3:1);d[i]=v*.3*w}lp(d,1400);
+  const g=layer(n,x=>{grains(x,0,n,500,.8,.001,.004,true);lp(x,2400);hp(x,300)});for(let i=0;i<n;i++)d[i]+=g[i]*.5});
+ S.plasma=mk(1,(d,n)=>{for(let i=0;i<n;i++){const t=i/n,am=.8+.2*Math.sin(2*Math.PI*5*t);d[i]=(Math.sin(2*Math.PI*110*t)*.6+Math.sin(2*Math.PI*220*t+.5)*.3+Math.sin(2*Math.PI*331*t)*.12)*am}
+  const cr=layer(n,x=>{grains(x,0,n,60,1,.0005,.002,true);hp(x,1800);lp(x,6000)});const ai=layer(n,x=>{for(let i=0;i<n;i++)x[i]=R()*2-1;hp(x,2500);lp(x,7000)});
+  for(let i=0;i<n;i++)d[i]+=cr[i]*.35+ai[i]*.06});
+ return S}
+function smp(buf,vol,o,rate,at=0){if(!AU||!buf||vol<=0)return;const a=AU.a,t=a.currentTime+at,s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=rate||(.92+Math.random()*.16);g.gain.value=vol;s.connect(g);route(g,o);s.start(t)}
+const pick=arr=>arr[(Math.random()*arr.length)|0];
+function digSnd(m,t,v=1,o){if(!AU||!AU.S)return;const S=AU.S,hard=m>=4&&m<=8,cry=m===9,p=o||{pan:(Math.random()-.5)*.3};
+ if(t===1)smp(pick(hard||cry?S.pickHard:S.pickSoft),(hard||cry?.5:.42)*v,p);
+ else if(t>=2)smp(pick(S.crumble),.3*v,p);
+ else smp(pick(hard||cry?S.hard:S.soft),(hard||cry?.5:.38)*v,p);
+ if(cry)for(let i=0;i<3;i++)tone(2400+Math.random()*2200,.22+Math.random()*.15,'sine',.016*v,.04+i*.04,0,p)}
+const DLV=[0,0,.17,.11,.09];
+function digLoop(on){if(!AU||!AU.S)return;const a=AU.a,t=a.currentTime,ti=st.up.tool|0,buf=[null,null,AU.S.jack,AU.S.drill,AU.S.plasma][ti];if(!buf)on=false;
+ if(AU.tool!==ti){AU.tool=ti;if(AU.dsrc){try{AU.dsrc.stop()}catch(e){}AU.dsrc=null}if(buf){const s=a.createBufferSource();s.buffer=buf;s.loop=true;s.connect(AU.dOut);s.start();AU.dsrc=s}}
+ if(on!==AU.digOn){AU.digOn=on;AU.dOut.gain.cancelScheduledValues(t);AU.dOut.gain.setTargetAtTime(on?DLV[ti]:0,t,on?.025:.06);if(on&&AU.dsrc)AU.dsrc.playbackRate.setValueAtTime(.97+Math.random()*.06,t)}}
 
 function pickSnd(id){const T_=ORE[id];
  if(id===21){tone(520*rr(),.07,'triangle',.09);tone(760*rr(),.06,'triangle',.06,.05);nz(.05,.3,'bandpass',1800,1.2)}
@@ -1120,7 +1158,7 @@ function pickSnd(id){const T_=ORE[id];
 
 function sfx(k,v){if(!AU)return;
  if(k==='dig')digSnd(v&&v.m!=null?v.m:2,v&&v.t!=null?v.t:0,v&&v.v!=null?v.v:1,v&&v.pan!=null?{pan:v.pan}:null);
- else if(k==='chip'){const t=st.up.tool|0;if(t===0){nz(.07,.35,'bandpass',1500*rr(),1.1);tone(1900*rr(),.05,'triangle',.02)}else if(t===1)metal(1900*rr(),.18,.06);else nz(.05,.2,'bandpass',2400*rr(),1.3)}
+ else if(k==='chip'){if(!AU.S)return;const t=st.up.tool|0;if(t===1)smp(pick(AU.S.chipHard),.3);else if(t===0)smp(pick(AU.S.chip),.4);else smp(pick(AU.S.chip),.25)}
  else if(k==='step')step(v&&v.k||surfAt(P.x,P.y,P.z),v&&v.v||1,v&&v.pan!=null?{pan:v.pan}:null);
  else if(k==='jump'){const s=surfAt(P.x,P.y,P.z);step(s,.75);nz(.22,.16,'bandpass',450,.8,0,1500);const b=st.up.boots|0;if(b){const f=180+b*70;tone(f,.3,'sine',.05,.01,f*2.6);tone(f*1.5,.22,'triangle',.02,.02,f*3.4)}}
  else if(k==='land'){const x=clamp((v-4)/14,0,1),s=surfAt(P.x,P.y,P.z);step(s,.9+x*1.3);thump(68,.16+.14*x,.1+.2*x);if(v>13){nz(.35,.35,'lowpass',320,.7,0,140);thump(45,.3,.18,.02)}}
