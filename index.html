@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.2</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.3</span></p>
   </div>
 </section>
 
@@ -210,7 +210,8 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <li><kbd>Leertaste</kbd> springen. Grab schräg, dann kannst du rauslaufen</li>
       <li><kbd>U</kbd> Upgrade-Menü, geht überall</li>
       <li><kbd>E</kbd> am Laster verkaufen</li>
-      <li><kbd>R</kbd> Seilwinde: hoch und wieder zurück zur Grabstelle</li>
+      <li><kbd>R</kbd> Seilwinde: unten am Seil hochziehen lassen, oben an der Winde wieder runter. <kbd>Leertaste</kbd> lässt los</li>
+      <li><kbd>E</kbd> unten: Eimer mit deinen Funden am Seil hochschicken (Upgrade „Eimer“)</li>
       <li><kbd>Q</kbd> Erzradar zeigt Funde durch Wände</li>
       <li><kbd>H</kbd> Hilfe rufen holt dich nach oben, falls du feststeckst</li>
             <li><kbd>F</kbd> Vollbild an und aus. Das Spiel merkt sich, wie du es eingestellt hast</li>
@@ -308,7 +309,8 @@ const UPS=[
  {k:'pack',n:'Rucksack',lv:[{n:'Stoffbeutel',p:0,cap:10,d:'10 Plätze'},{n:'Schulrucksack',p:80,cap:16,d:'16 Plätze'},{n:'Wanderrucksack',p:400,cap:30,d:'30 Plätze'},{n:'Expeditionsrucksack',p:1800,cap:60,d:'60 Plätze'},{n:'Bergbau-Kiepe',p:6000,cap:120,d:'120 Plätze'}]},
  {k:'lamp',n:'Licht',lv:[{n:'Taschenlampe',p:0,r:7,d:'leuchtet 7 m weit'},{n:'Stirnlampe',p:100,r:11,d:'leuchtet 11 m weit'},{n:'Grubenlampe',p:700,r:16,d:'leuchtet 16 m weit'},{n:'Flutlicht-Helm',p:3000,r:24,d:'leuchtet 24 m weit'}]},
  {k:'boots',n:'Schuhe',lv:[{n:'Turnschuhe',p:0,j:1.25,d:'springen etwa 1 m hoch'},{n:'Sprungstiefel',p:250,j:2.2,d:'springen 2 m hoch'},{n:'Federstiefel',p:1500,j:3.3,d:'springen 3 m hoch'}]},
- {k:'winch',n:'Seilwinde',lv:[{n:'keine',p:0,d:'raus geht es nur zu Fuß'},{n:'Seilwinde',p:120,d:'Taste R: hoch und wieder zurück zur Grabstelle'}]},
+ {k:'winch',n:'Seilwinde',lv:[{n:'keine',p:0,d:'raus geht es nur zu Fuß'},{n:'Seilwinde',p:120,d:'steht oben an deinem Loch, das Seil hängt bis unten. Taste R: hochziehen lassen und wieder runter'}]},
+ {k:'bucket',n:'Eimer',need:'winch',lv:[{n:'keine',p:0,c:0,cap:0,d:'Funde trägst du selbst nach oben'},{n:'2 Eimer',p:250,c:2,cap:8,d:'je 8 Funde. Unten Taste E: Eimer füllen, er fährt am Seil hoch'},{n:'3 Eimer',p:800,c:3,cap:10,d:'je 10 Funde'},{n:'4 Eimer',p:2200,c:4,cap:12,d:'je 12 Funde'},{n:'5 Eimer',p:5000,c:5,cap:15,d:'je 15 Funde'}]},
  {k:'radar',n:'Erzradar',lv:[{n:'keins',p:0,d:'Funde siehst du nur beim Graben'},{n:'Erzradar',p:1200,d:'Taste Q zeigt Funde durch Wände'}]}];
 const UP=Object.fromEntries(UPS.map(u=>[u.k,u]));
 const QUAL=[{n:'Niedrig',s:.5,f:36},{n:'Mittel',s:.75,f:50},{n:'Hoch',s:1,f:66,hd:1},{n:'Ultra',s:1,f:66,hd:2}];
@@ -316,7 +318,8 @@ const QUAL=[{n:'Niedrig',s:.5,f:36},{n:'Mittel',s:.75,f:50},{n:'Hoch',s:1,f:66,h
 // ---------- Zustand
 const SKEY='buddelfieber-v2',OKEY='buddelfieber-opt';
 let st=null;
-const freshState=seed=>({tut:0,seed,money:0,inv:{},up:{tool:0,pack:0,lamp:0,boots:0,winch:0,radar:0},got:[],dz:null,heart:false,earned:0,blocks:0,time:0,maxL:0,pos:null,back:null});
+const freshState=seed=>({tut:0,seed,money:0,inv:{},up:{tool:0,pack:0,lamp:0,boots:0,winch:0,bucket:0,radar:0},got:[],dz:null,heart:false,earned:0,blocks:0,time:0,maxL:0,pos:null,store:{},rope:null});
+function fixState(){for(const u of UPS)if(st.up[u.k]==null)st.up[u.k]=0;st.store=st.store||{};if(st.rope&&!(Array.isArray(st.rope.e)&&Array.isArray(st.rope.p)))st.rope=null}
 const lv=k=>UP[k].lv[st.up[k]];
 const invCount=()=>Object.values(st.inv).reduce((a,b)=>a+b,0);
 const invValue=()=>Object.entries(st.inv).reduce((a,[id,n])=>a+ORE[id].v*n,0);
@@ -673,6 +676,7 @@ function hdGeom(c,vis,shadow,lv){
  hdU(Mo,c);attribs(5);
  if(sceneN&&c.ug<1){gl.uniform1f(Mo.u.WON,1);gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,sceneN);gl.uniform1f(Mo.u.WON,0)}
  for(const ch of chunks)if(ch.pn&&vis(ch)){gl.bindBuffer(gl.ARRAY_BUFFER,ch.pb);ptr11();gl.drawArrays(gl.TRIANGLES,0,ch.pn)}
+ drawWinch();
  mpRender(c.VP,!shadow);
  if(shadow)return;
  if(c.ug<.85&&farN){gl.uniform1f(Mo.u.WON,1);gl.bindBuffer(gl.ARRAY_BUFFER,farBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,farN);gl.uniform1f(Mo.u.WON,0)}
@@ -834,7 +838,7 @@ function upload(buf,arr){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARR
 function buildProps(c){c.dp=false;const out=[];for(const o of c.ores)if(o.alive&&sD(o.x,o.y,o.z)<o.r*(ORE[o.id].k==='gem'?2.3:1)+.05)oreGeom(o,out,o.x,o.y,o.z,1);c.pn=out.length/11;if(!c.pn)return;if(!c.pb)c.pb=gl.createBuffer();upload(c.pb,out)}
 let flyBuf=null;
 
-function buildWorld(){for(const c of chunks){c.ores=[];c.dt=true;c.dp=true}for(const o of ores)cOf(Math.floor(o.x),Math.floor(o.y),Math.floor(o.z)).ores.push(o);
+function buildWorld(){ropeDirty=true;buckets=[];ride=null;lastSurf=null;for(const c of chunks){c.ores=[];c.dt=true;c.dp=true}for(const o of ores)cOf(Math.floor(o.x),Math.floor(o.y),Math.floor(o.z)).ores.push(o);
  buildScenery(st.seed);if(!gl)return;for(const c of chunks){buildTerrain(c);buildProps(c)}if(hdLevel()&&hdInit())grassRing()}
 
 // ---------- Kulisse: Modelle, Himmel, Landschaft
@@ -1131,6 +1135,10 @@ function sfx(k,v){if(!AU)return;
  else if(k==='open'){nz(.16,.12,'bandpass',600,.9,0,1900);tone(784,.08,'sine',.03,.04);tone(1047,.1,'sine',.025,.09)}
  else if(k==='close'){nz(.16,.12,'bandpass',1900,.9,0,600);tone(1047,.08,'sine',.025,.02);tone(784,.1,'sine',.025,.07)}
  else if(k==='winch'){tone(110,1,'sawtooth',.05,0,330,{ft:'lowpass',ff:900,fq:.8});for(let i=0;i<18;i++){tone(2800,.012,'square',.012,i*.05);nz(.015,.04,'highpass',3000,.7,i*.05)}}
+ else if(k==='ratchet'){tone(2500*rr(.1),.012,'square',.008);nz(.012,.05,'highpass',3000,.7)}
+ else if(k==='winchEnd'){thump(90,.12,.1);metal(1400,.12,.03)}
+ else if(k==='bucket'){metal(820,.3,.045);nz(.1,.12,'bandpass',1100,1);for(let i=0;i<8;i++)tone(2500,.012,'square',.008,.12+i*.06)}
+ else if(k==='store'){metal(1250,.3,.02);metal(1650,.25,.015,.08)}
  else if(k==='radar'){tone(1450,.6,'sine',.07,0,1380);tone(1450,.5,'sine',.03,.3,1380);tone(1450,.4,'sine',.014,.6,1380);nz(.4,.1,'bandpass',800,2,0,2400)}
  else if(k==='layer'){tone(196,1.6,'sine',.08);tone(392,1.2,'sine',.04);tone(587,.9,'sine',.025);tone(784,.7,'triangle',.012)}
  else if(k==='tut'){tone(784,.12,'triangle',.06);tone(1175,.24,'triangle',.06,.09);tone(2350,.1,'sine',.012,.1)}
@@ -1172,8 +1180,9 @@ const depthNow=()=>Math.max(0,Math.floor(S+1-P.y+.05));
 function updHud(){
  $('money').textContent=fmt(st.money);const d=depthNow();$('depth').textContent=d?`Tiefe ${d} m`:'Oberfläche';
  const n=invCount(),cap=lv('pack').cap;$('packn').textContent=`${n}/${cap}`;const bar=$('packbar').firstChild;bar.style.width=Math.min(100,n/cap*100)+'%';bar.style.background=n>=cap?'#e8574a':'';
- $('packl').innerHTML=ORE_IDS.filter(id=>st.inv[id]).map(id=>`<div><s style="background:${ORE[id].hex}"></s>${ORE[id].n}<b>${st.inv[id]}</b></div>`).join('')||'<div style="color:#b59d7f">leer</div>';
- $('bot').innerHTML=`<b style="color:var(--gold)">${lv('tool').n}</b> · Linksklick halten: graben · U: Upgrades · E: verkaufen${st.up.winch?' · R: Seilwinde':''}${st.up.radar?' · Q: Radar'+(radarCD>0?` (${Math.ceil(radarCD)})`:''):''} · H: Hilfe · F: Vollbild · P: Pause${sprint?' · <b style="color:var(--grass)">Sprint an</b>':''}`}
+ $('packl').innerHTML=(ORE_IDS.filter(id=>st.inv[id]).map(id=>`<div><s style="background:${ORE[id].hex}"></s>${ORE[id].n}<b>${st.inv[id]}</b></div>`).join('')||'<div style="color:#b59d7f">leer</div>')
+  +(storeCount()?`<div style="color:var(--gold);margin-top:4px">Eimerkiste<b>${storeCount()} · ${fmt(storeValue())}</b></div>`:'')+(st.up.bucket?`<div style="color:#b59d7f">Eimer<b>${bucketLv().c-buckets.length}/${bucketLv().c} bereit</b></div>`:'');
+ $('bot').innerHTML=`<b style="color:var(--gold)">${lv('tool').n}</b> · Linksklick halten: graben · U: Upgrades · E: verkaufen${st.up.winch?' · R: Seilwinde':''}${st.up.bucket?' · E unten: Eimer':''}${st.up.radar?' · Q: Radar'+(radarCD>0?` (${Math.ceil(radarCD)})`:''):''} · H: Hilfe · F: Vollbild · P: Pause${sprint?' · <b style="color:var(--grass)">Sprint an</b>':''}`}
 function near(x,z,r){return Math.hypot(P.x-x,P.z-z)<r&&Math.abs(P.y-(S+1))<2.5}
 const atShed=()=>near(43.5,27.5,4.3),atTruck=()=>near(11.5,26.5,5.2);
 function setMenu(m){if(m&&!menu)sfx('open');else if(!m&&menu&&menu!=='end')sfx('close');menu=m;for(const id of['shop','pause','end','mpm'])$(id).hidden=m!==id;if(m){mouseDown=false;for(const k in K)K[k]=false;if(locked)try{document.exitPointerLock()}catch(e){}}}
@@ -1216,18 +1225,100 @@ $('sSnd').addEventListener('click',()=>{opt.snd=!opt.snd;saveOpt();renderFS();if
 renderFS();
 $('bHelp').addEventListener('click',()=>{resume();help()});
 $('bReset').addEventListener('click',e=>{if(MP.on){toast('Im Mehrspieler geht das nicht.');return}const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher? Alles wird gelöscht';return}b.dataset.sure='';newGame()});
-function renderShop(){$('shopMoney').textContent=fmt(st.money);$('shopGrid').innerHTML=UPS.map(u=>{const c=u.lv[st.up[u.k]],nx=u.lv[st.up[u.k]+1];return`<div class="card"><h3>${u.n}</h3><p>Jetzt: <b>${c.n}</b>, ${c.d}</p>${nx?`<p>Nächste Stufe: <b>${nx.n}</b>, ${nx.d}</p><button data-k="${u.k}" ${st.money<nx.p?'disabled':''}>${fmt(nx.p)} · kaufen</button>`:'<p class="max">Voll ausgebaut</p>'}</div>`}).join('')}
-$('shopGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const u=UP[b.dataset.k],nx=u.lv[st.up[u.k]+1];if(!nx||st.money<nx.p)return;if(MP.on&&MP.role==='guest'){NET.toHost({t:'buy',k:u.k});toast('Kaufwunsch an den Gastgeber geschickt …','small');return}st.money-=nx.p;st.up[u.k]++;if(MP.on){MP.dirty=true;mpSay(`${MP.name} hat ${nx.n} gekauft.`)}sfx('buy');toast(`${nx.n} gekauft!`,'big');renderShop();save()});
+function renderShop(){$('shopMoney').textContent=fmt(st.money);$('shopGrid').innerHTML=UPS.map(u=>{const c=u.lv[st.up[u.k]|0],nx=u.lv[(st.up[u.k]|0)+1],lock=u.need&&!st.up[u.need];return`<div class="card"><h3>${u.n}</h3><p>Jetzt: <b>${c.n}</b>, ${c.d}</p>${nx?`<p>Nächste Stufe: <b>${nx.n}</b>, ${nx.d}</p><button data-k="${u.k}" ${st.money<nx.p||lock?'disabled':''}>${lock?'braucht erst die '+UP[u.need].n:fmt(nx.p)+' · kaufen'}</button>`:'<p class="max">Voll ausgebaut</p>'}</div>`}).join('')}
+$('shopGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const u=UP[b.dataset.k],nx=u.lv[(st.up[u.k]|0)+1];if(!nx||st.money<nx.p||(u.need&&!st.up[u.need]))return;if(MP.on&&MP.role==='guest'){NET.toHost({t:'buy',k:u.k});toast('Kaufwunsch an den Gastgeber geschickt …','small');return}st.money-=nx.p;st.up[u.k]++;if(MP.on){MP.dirty=true;mpSay(`${MP.name} hat ${nx.n} gekauft.`)}sfx('buy');toast(`${nx.n} gekauft!`,'big');renderShop();save()});
 function openShop(){tutShop=true;setMenu('shop');renderShop()}
 function closeShop(){setMenu(null);lockAndFS()}
-function sell(){const v=invValue();if(!v){note('empty','Dein Rucksack ist leer. Grab erst ein paar Funde aus!');return}const n=invCount();addMoney(v,true);st.inv={};sfx('sell',n);toast(`${n} Funde verkauft: +${fmt(v)}`,'big');save()}
-function interact(){if(atShed())openShop();else if(atTruck())sell()}
+function sell(){const v=invValue()+storeValue();if(!v){note('empty',st.up.bucket?'Rucksack und Eimerkiste sind leer. Grab erst ein paar Funde aus!':'Dein Rucksack ist leer. Grab erst ein paar Funde aus!');return}const n=invCount()+storeCount();addMoney(v,true);st.inv={};st.store={};sfx('sell',n);toast(`${n} Funde verkauft: +${fmt(v)}`,'big');updHud();save()}
+function interact(){if(ride)return;if(atShed())openShop();else if(atTruck())sell();else if(st.up.winch&&depthNow()>=2&&st.rope)sendBucket();else if(st.up.winch&&nearWinch())winch()}
 function freeAt(x,y,z){return!blocked(x,y,z)}
 function lift(msg,back){busy=true;$('fade').classList.add('on');sfx('winch');setTimeout(()=>{if(back){[P.x,P.y,P.z,P.yaw,P.pitch]=back;P.vx=P.vy=P.vz=0}else{spawn();P.z=15.5}$('fade').classList.remove('on');busy=false;if(msg)toast(msg);save()},450)}
-function winch(){if(!st.up.winch){note('nowinch','Eine Seilwinde gibt es bei den Upgrades (Taste U).');return}
- if(depthNow()<2){if(st.back&&freeAt(st.back[0],st.back[1],st.back[2])){const b=st.back;st.back=null;lift('Zurück an deiner Grabstelle.',b)}else note('top','Du bist schon oben. Die Winde bringt dich zurück, wenn du von unten hochgefahren bist.');return}
- st.back=[P.x,P.y,P.z,P.yaw,P.pitch];lift('Die Seilwinde hat dich hochgezogen. Drück R, um zurückzufahren.')}
-function help(){if(depthNow()<2){toast('Du bist doch schon oben.');return}const c=st.up.winch?0:Math.min(25,st.money);if(c)addMoney(-c);if(st.up.winch)st.back=[P.x,P.y,P.z,P.yaw,P.pitch];lift(c?`Die Bergwacht hat dich hochgezogen (−${fmt(c)}).`:'Die Bergwacht hat dich gratis hochgezogen.')}
+// ---------- Seilwinde mit echtem Seil und Eimern
+// st.rope={e:[x,y,z],p:[[x,y,z],...]}: der Weg vom Lochanfang (e, oben) bis zum Lochende. Oben am Anfang steht die Winde.
+let lastSurf=null,ride=null,buckets=[],ropeDirty=true,ropeT=0,ratchT=0;
+const ROPE_UP=1.35;
+function cumLen(p){const L=[0];for(let k=1;k<p.length;k++)L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1],p[k][2]-p[k-1][2]));return L}
+function pathAt(p,L,s){let k=1;while(k<L.length-1&&L[k]<s)k++;const a=p[k-1],b=p[k]||a,t=clamp((s-L[k-1])/Math.max(1e-6,(L[k]||0)-L[k-1]),0,1);return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,z:a[2]+(b[2]-a[2])*t,k}}
+function ropeTick(){
+ if(!playing||!st)return;const dep=S+1-P.y;
+ if(ride)return;
+ if(dep<.7&&P.onG&&inPlot(P.x,P.z))lastSurf=[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)];
+ if(dep>1.6&&lastSurf){const r=st.rope;if(!r||Math.hypot(r.e[0]-lastSurf[0],r.e[2]-lastSurf[2])>4.5){st.rope={e:lastSurf.slice(),p:[lastSurf.slice()]};ropeDirty=true}}
+ const r=st.rope;if(!r||dep<=.9)return;
+ const last=r.p[r.p.length-1];if(Math.hypot(P.x-last[0],P.y-last[1],P.z-last[2])<=.9)return;
+ let cut=-1;for(let i=0;i<r.p.length-2;i++){const q=r.p[i];if(Math.hypot(P.x-q[0],P.y-q[1],P.z-q[2])<1.1){cut=i;break}}
+ if(cut>=0)r.p.length=cut+1;r.p.push([+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)]);if(r.p.length>800)r.p.splice(1,1);ropeDirty=true}
+// Wo steht die Winde? Pfosten am Lochanfang, Arm zeigt übers Loch
+function winchPose(){const r=st&&st.rope;if(!r)return null;const e=r.e;let q=null;for(const p of r.p)if(S+1-p[1]>1.2){q=p;break}
+ let dx=0,dz=1;if(q){dx=q[0]-e[0];dz=q[2]-e[2];const l=Math.hypot(dx,dz);if(l>.05){dx/=l;dz/=l}else{dx=0;dz=1}}
+ return{e,dx,dz,post:[e[0]-dx*.55,e[1],e[2]-dz*.55],pul:[e[0]+dx*.45,e[1]+2.35,e[2]+dz*.45]}}
+const nearWinch=()=>{const w=winchPose();return!!w&&Math.hypot(P.x-w.e[0],P.z-w.e[2])<2.6&&Math.abs(P.y-w.e[1])<1.5};
+const ropeDeep=()=>{const r=st&&st.rope;if(!r)return 0;let m=0;for(const p of r.p)m=Math.max(m,S+1-p[1]);return m};
+function ropeNearEnd(){const r=st&&st.rope;if(!r||r.p.length<2)return-1;let bi=-1,bd=2.6;for(let i=r.p.length-1;i>=1;i--){const q=r.p[i],d=Math.hypot(P.x-q[0],P.y-q[1],P.z-q[2]);if(d<bd){bd=d;bi=i}}return bi}
+function startRide(dir){const r=st.rope;let path;
+ if(dir<0){const i=ropeNearEnd();if(i<1)return false;path=r.p.slice(0,i+1).reverse();path.unshift([P.x,P.y,P.z])}
+ else{if(r.p.length<3)return false;path=r.p.slice();path.unshift([P.x,P.y,P.z])}
+ ride={path,L:cumLen(path),s:0,v:0,dir};mouseDown=false;sfx('winch');ropeDirty=true;return true}
+function rideTick(dt){const R=ride,tot=R.L[R.L.length-1];R.v=Math.min(R.dir<0?8.5:9.5,R.v+dt*8);R.s=Math.min(tot,R.s+R.v*dt);
+ const q=pathAt(R.path,R.L,R.s);P.x=q.x;P.y=q.y;P.z=q.z;P.vx=P.vy=P.vz=0;P.onG=false;ropeDirty=true;
+ ratchT-=dt;if(ratchT<=0){ratchT=.075;sfx('ratchet')}
+ if(R.s>=tot-1e-4){ride=null;if(blocked(P.x,P.y,P.z))unstick();P.onG=true;P.camY=P.y;sfx('winchEnd');toast(R.dir<0?'Oben angekommen.':'Unten am Seil angekommen.','small');save()}}
+function winch(){if(ride){ride=null;toast('Losgelassen.','small');return}
+ if(!st.up.winch){note('nowinch','Eine Seilwinde gibt es bei den Upgrades (Taste U).');return}
+ if(depthNow()>=2){if(!st.rope){note('norope','Das Seil hängt erst, wenn du von oben in ein Loch steigst.');return}
+  if(!startRide(-1))note('farrope','Geh zurück zum Seil, dann zieht dich die Winde hoch.');return}
+ if(nearWinch()){if(ropeDeep()<3){note('shallow','Das Loch ist noch nicht tief genug für die Seilwinde.');return}startRide(1);return}
+ note('top',st.rope?'Geh zur Seilwinde an deinem Loch, dann lässt sie dich runter.':'Die Seilwinde baut sich oben an deinem Loch auf, sobald du hineinsteigst.')}
+// Eimer
+const bucketLv=()=>UP.bucket.lv[st.up.bucket|0];
+function sendBucket(){const B=bucketLv();if(!B.c){note('nobucket','Eimer gibt es bei den Upgrades (Taste U). Mit R lässt du dich selbst hochziehen.');return}
+ if(!invCount()){note('bempty','Dein Rucksack ist leer. Sammel erst Funde, dann schick sie im Eimer hoch.');return}
+ if(buckets.length>=B.c){note('bbusy','Alle Eimer sind unterwegs. Gleich kommt einer zurück.');return}
+ const i=ropeNearEnd();if(i<1){note('farrope','Geh zurück zum Seil, dann kannst du einen Eimer einhängen.');return}
+ const items={};let n=0;for(const id of ORE_IDS.slice().sort((a,b)=>ORE[b].v-ORE[a].v)){while(st.inv[id]>0&&n<B.cap){st.inv[id]--;items[id]=(items[id]||0)+1;n++}if(!st.inv[id])delete st.inv[id]}
+ const w=winchPose(),r=st.rope,path=[[P.x,P.y,P.z]].concat(r.p.slice(1,i+1).reverse()).map(q=>[q[0],q[1]+ROPE_UP-.35,q[2]]);path.push([w.pul[0],w.pul[1]-.45,w.pul[2]]);
+ buckets.push({path,L:cumLen(path),s:0,ph:'up',items,n,t:0});sfx('bucket');toast(`Eimer mit ${n} ${n===1?'Fund':'Funden'} fährt hoch.`,'small');updHud()}
+function bucketsTick(dt){if(!buckets.length)return;
+ for(const b of buckets){const tot=b.L[b.L.length-1];
+  if(b.ph==='up'){b.s+=6*dt;if(b.s>=tot){b.s=tot;b.ph='unload';b.t=.9;let v=0;for(const id in b.items){st.store[id]=(st.store[id]||0)+b.items[id];v+=ORE[id].v*b.items[id]}
+    toast(`Eimer ist oben: ${b.n} ${b.n===1?'Fund':'Funde'} in der Eimerkiste (${fmt(v)}).`,'small');sfx('store');updHud();save()}}
+  else if(b.ph==='unload'){b.t-=dt;if(b.t<=0){const r=st.rope,w=winchPose();if(!r||!w){b.done=true;continue}
+    b.path=[[w.pul[0],w.pul[1]-.45,w.pul[2]]].concat(r.p.slice(1).map(q=>[q[0],q[1]+ROPE_UP-.35,q[2]]));b.L=cumLen(b.path);b.s=0;b.ph='down'}}
+  else if(b.ph==='down'){b.s+=8*dt;if(b.s>=b.L[b.L.length-1])b.done=true}}
+ const was=buckets.length;buckets=buckets.filter(b=>!b.done);if(buckets.length!==was)updHud();ropeDirty=true}
+const storeCount=()=>Object.values(st.store||{}).reduce((a,b)=>a+b,0);
+const storeValue=()=>Object.entries(st.store||{}).reduce((a,[id,n])=>a+ORE[id].v*n,0);
+// Geometrie: Winde, Seil, Eimer (11 Werte pro Ecke wie alle Modelle)
+let winchBuf=null,winchN=0;
+function simplify(pts){if(pts.length<3)return pts;const o=[pts[0]];for(let i=1;i<pts.length-1;i++){const a=o[o.length-1],b=pts[i],c=pts[i+1];
+ const ab=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],ac=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],l=Math.hypot(...ac)||1,cr=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]];
+ if(Math.hypot(...cr)/l>.12)o.push(b)}o.push(pts[pts.length-1]);return o}
+function ropeSeg(out,a,b,w,col){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d);if(l<1e-3)return;const n=d.map(v=>v/l),[u,v]=basis(n);
+ for(const s of[u,v]){const o=[s[0]*w,s[1]*w,s[2]*w],p1=[a[0]-o[0],a[1]-o[1],a[2]-o[2]],p2=[a[0]+o[0],a[1]+o[1],a[2]+o[2]],p3=[b[0]+o[0],b[1]+o[1],b[2]+o[2]],p4=[b[0]-o[0],b[1]-o[1],b[2]-o[2]],nn=s===u?v:u;
+  for(const sg of[1,-1]){const c=[a[0]+nn[0]*sg,a[1]+nn[1]*sg,a[2]+nn[2]*sg];tri(out,p1,p2,p3,col,0,.15,[c[0]-nn[0]*2*sg,c[1]-nn[1]*2*sg,c[2]-nn[2]*2*sg]);tri(out,p1,p3,p4,col,0,.15,[c[0]-nn[0]*2*sg,c[1]-nn[1]*2*sg,c[2]-nn[2]*2*sg])}}}
+function winchGeom(){const w=st&&st.up.winch?winchPose():null;if(!w){winchN=0;return}
+ if(!ropeDirty&&winchBuf)return;ropeDirty=false;const out=[],WD=[.5,.33,.19],MT=[.4,.41,.44],RC=[.86,.76,.55],{e,dx,dz,post,pul}=w,G=e[1];
+ // Pfosten, Fuß, Arm, Rolle, Trommel mit Kurbel
+ cyl(out,[post[0],G-.3,post[2]],[0,1,0],2.85,.11,8,WD);cyl(out,[post[0],G,post[2]],[0,1,0],.18,.3,8,shade(WD,.8));
+ cyl(out,[post[0],G+2.45,post[2]],[pul[0]-post[0],0,pul[2]-post[2]],Math.hypot(pul[0]-post[0],pul[2]-post[2])+.1,.075,6,WD);
+ cyl(out,[post[0],G+1.7,post[2]],[pul[0]-post[0],(G+2.42)-(G+1.7),pul[2]-post[2]],Math.hypot(pul[0]-post[0],.72,pul[2]-post[2]),.045,6,shade(WD,.9));
+ const sx=-dz,sz=dx;cyl(out,[pul[0]-sx*.07,pul[1]+.02,pul[2]-sz*.07],[sx,0,sz],.14,.13,10,MT,0,.7);
+ cyl(out,[post[0]-sx*.35,G+1.05,post[2]-sz*.35],[sx,0,sz],.7,.17,10,shade(WD,.75));for(const k of[-.37,.37])cyl(out,[post[0]+sx*k,G+1.05,post[2]+sz*k],[sx,0,sz],.04,.24,10,MT,0,.6);
+ cyl(out,[post[0]+sx*.4,G+1.05,post[2]+sz*.4],[sx,0,sz],.18,.03,6,MT,0,.6);B_w(out,[post[0]+sx*.58,G+.85,post[2]+sz*.58],[.06,.4,.06],[.55,.18,.12]);
+ // Seil: von der Rolle den Weg entlang bis zum Ende (beim Hochziehen bis zum Spieler)
+ let pts=[];const r=st.rope;
+ if(ride){const q=pathAt(ride.path,ride.L,ride.s),PP=ride.path;if(ride.dir<0){pts=[[q.x,q.y,q.z]].concat(PP.slice(q.k))}else{pts=PP.slice(1,q.k).concat([[q.x,q.y,q.z]]).reverse()}pts=pts.map(p=>[p[0],p[1]+ROPE_UP+.25,p[2]]).reverse()}
+ else pts=r.p.slice(1).map(p=>[p[0],p[1]+ROPE_UP,p[2]]);
+ pts=simplify([pul].concat(pts));for(let i=1;i<pts.length;i++)ropeSeg(out,pts[i-1],pts[i],.024,RC);
+ cyl(out,pts[pts.length-1],[0,-1,0],.16,.045,6,MT,0,.8);ropeSeg(out,[post[0],G+1.22,post[2]],[pul[0],pul[1]+.12,pul[2]],.024,RC);
+ // Eimer
+ for(const b of buckets){const q=pathAt(b.path,b.L,b.s),c=[q.x,q.y,q.z];cyl(out,[c[0],c[1]-.18,c[2]],[0,1,0],.34,.17,10,[.62,.64,.68],0,.7,.21);
+  if(b.ph==='up')cyl(out,[c[0],c[1]+.1,c[2]],[0,1,0],.06,.19,8,[.5,.36,.22]);ropeSeg(out,[c[0]-.2,c[1]+.15,c[2]],[c[0],c[1]+.45,c[2]],.012,MT);ropeSeg(out,[c[0]+.2,c[1]+.15,c[2]],[c[0],c[1]+.45,c[2]],.012,MT)}
+ winchN=out.length/11;if(!winchN)return;if(!winchBuf)winchBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,winchBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW)}
+function B_w(out,c,s,col){cube(out,c,s,0,col,0,.1)}
+function drawWinch(){if(!gl||!st)return;winchGeom();if(!winchN)return;gl.bindBuffer(gl.ARRAY_BUFFER,winchBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,winchN)}
+
+function help(){if(depthNow()<2){toast('Du bist doch schon oben.');return}ride=null;const c=st.up.winch?0:Math.min(25,st.money);if(c)addMoney(-c);lift(c?`Die Bergwacht hat dich hochgezogen (−${fmt(c)}).`:'Die Bergwacht hat dich gratis hochgezogen.')}
 function radar(){if(!st.up.radar){note('norad','Ein Erzradar gibt es bei den Upgrades (Taste U).');return}if(radarCD>0){note('radcd','Das Radar lädt noch.');return}
  marks=[];const r2=12*12;for(const o of ores)if(o.alive&&o.id!==21){const dx=o.x-P.x,dy=o.y-P.y-1,dz=o.z-P.z;if(dx*dx+dy*dy+dz*dz<r2)marks.push([o.x,o.y,o.z,ORE[o.id].f,o.id===18?.9:o.id===20?1.6:o.id>=14?.75:.55])}
  radarT=6;radarCD=10;sfx('radar');toast(marks.length?`Radar: ${marks.length} Funde in der Nähe`:'Radar: hier ist nichts','small')}
@@ -1275,7 +1366,7 @@ const TUT=[
  {h:'Wieder nach oben',d:'Komm zurück an die Oberfläche. Lauf schräge Wände hoch oder spring. Steckst du fest, drück H, dann holt dich die Bergwacht hoch.',s:()=>({}),k:()=>depthNow()<1?1:0},
  {h:'Verkaufen',d:'Geh zum roten Laster mit dem Schild „Verkauf“ und drück dort E. So bekommst du Geld für deine Funde.',to:()=>[11,26.5],s:()=>({m:st.earned}),k:b=>st.earned>b.m?1:0},
  {h:'Upgrades kaufen',d:'Drück U. Im Upgrade-Menü kaufst du bessere Werkzeuge, einen größeren Rucksack, mehr Licht und mehr. Mit U machst du es wieder zu.',s:()=>{tutShop=false;return{}},k:()=>tutShop?1:0},
- {h:'Noch mehr Tasten',d:'R: Seilwinde, Q: Erzradar (beides gibt es bei den Upgrades), F: Vollbild, P: Pause. Dein Ziel ist der Herzkristall ganz unten. Viel Spaß!',s:()=>({}),k:(b,t)=>t/9}];
+ {h:'Noch mehr Tasten',d:'R: Seilwinde zum Hochziehen, E unten: Eimer hochschicken, Q: Erzradar (alles gibt es bei den Upgrades), F: Vollbild, P: Pause. Dein Ziel ist der Herzkristall ganz unten. Viel Spaß!',s:()=>({}),k:(b,t)=>t/9}];
 function tutStart(i){if(i>=TUT.length){tut=null;st.tut=99;$('tut').hidden=true;toast('Tutorial geschafft! Viel Spaß beim Buddeln.','big');save();return}
  st.tut=i;tut={i,b:TUT[i].s(),t:0,ok:false,okT:0};$('tutN').textContent=`Tutorial ${i+1}/${TUT.length}`;$('tutT').textContent=TUT[i].h;$('tutD').textContent=TUT[i].d;$('tut').classList.remove('ok');$('tutBar').firstChild.style.width='0';$('tutGo').hidden=true;$('tutX').hidden=true;$('tut').hidden=false}
 function tutSkip(){if(!tut)return;tut=null;st.tut=99;$('tut').hidden=true;toast('Tutorial übersprungen. Im Pausenmenü kannst du es neu starten.');save()}
@@ -1364,7 +1455,7 @@ function mpJoin(){if(!MP_OK||MP.on||started)return;const code=($('mpCode').value
  NET.load().then(ok=>{if(!ok){mpStat('Die Verbindung geht gerade nicht. Prüf dein Internet.');return}
   NET.join(code).then(()=>{MP.on=true;MP.role='guest';MP.code=code;MP.me=NET.id;NET.toHost({t:'hi',name:MP.name});mpStat('Verbunden! Die Welt wird geladen …')},
    e=>mpStat(e.code==='notfound'?'Kein Spiel mit diesem Code gefunden.':'Die Verbindung geht gerade nicht. Prüf dein Internet.'))})}
-function mpInit(d){const own=loadSave();st=freshState(d.seed);st.tut=own&&own.tut!=null?own.tut:0;st.money=d.money;st.earned=d.earned||0;st.up=d.up;st.heart=!!d.heart;st.got=d.got.slice();MP.k=d.col;MP.me=d.you;MP.hostName=d.hn||'';
+function mpInit(d){const own=loadSave();st=freshState(d.seed);st.tut=own&&own.tut!=null?own.tut:0;st.money=d.money;st.earned=d.earned||0;st.up=d.up;fixState();st.heart=!!d.heart;st.got=d.got.slice();MP.k=d.col;MP.me=d.you;MP.hostName=d.hn||'';
  gen(st.seed);unpackDens(d.dz);for(const i of st.got)if(ores[i])ores[i].alive=false;for(const o of ores)if(o.alive&&o.id!==19&&o.id!==20&&sD(o.x,o.y,o.z)<-.05)settle(o,true);
  buildWorld();spawn();P.x+=(d.col%3)-1;parts=[];marks=[];flies=[];for(const p of d.pl)if(p.i!==MP.me&&!MP.pl[p.i])mpNewPlayer(p.i,p.name,p.k,p.x,p.y,p.z);
  startPlay(false);mpHud();toast(`Du spielst jetzt bei ${MP.hostName||'deinem Freund'} mit!`,'big',5000)}
@@ -1435,7 +1526,7 @@ $('bCont').addEventListener('click',()=>startPlay(false));
 $('bMP').addEventListener('click',mpOpen);$('bMP2').addEventListener('click',mpOpen);
 $('bOn').addEventListener('click',resume);
 $('bNew2').addEventListener('click',newGame);
-{const sv=loadSave();if(sv){st=sv;st.maxL=st.maxL||0;hasSave=true}else st=freshState(Math.floor(Math.random()*1e9));
+{const sv=loadSave();if(sv){st=sv;st.maxL=st.maxL||0;hasSave=true}else st=freshState(Math.floor(Math.random()*1e9));fixState();
  gen(st.seed);if(st.dz)unpackDens(st.dz);for(const i of st.got)if(ores[i])ores[i].alive=false;
  for(const o of ores)if(o.alive&&o.id!==19&&o.id!==20&&sD(o.x,o.y,o.z)<-.05)settle(o,true);
  if(hasSave&&st.pos){[P.x,P.y,P.z,P.yaw,P.pitch]=st.pos;if(!isFinite(P.x)||!freeAt(P.x,P.y+.05,P.z))spawn()}
@@ -1454,6 +1545,7 @@ function update(dt){
  if(playing&&!menu&&!busy){
   st.time+=dt;
   if(K.ArrowLeft)P.yaw+=2.2*dt;if(K.ArrowRight)P.yaw-=2.2*dt;if(K.ArrowUp)P.pitch=clamp(P.pitch+1.6*dt,-PITCH,PITCH);if(K.ArrowDown)P.pitch=clamp(P.pitch-1.6*dt,-PITCH,PITCH);
+  if(ride){rideTick(dt);if(ride&&K.Space){ride=null;toast('Losgelassen.','small')}}else{
   const fw=(K.KeyW?1:0)-(K.KeyS?1:0),sd=(K.KeyD?1:0)-(K.KeyA?1:0),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   let vx=sy*fw-cy*sd,vz=cy*fw+sy*sd;const l=Math.hypot(vx,vz),sp=sprint?6.4:4.3;if(l){vx=vx/l*sp;vz=vz/l*sp}
   const a=Math.min(1,(P.onG?16:6)*dt);P.vx+=(vx-P.vx)*a;P.vz+=(vz-P.vz)*a;if(!fw&&!sd&&Math.hypot(P.vx,P.vz)<.06){P.vx=0;P.vz=0}
@@ -1466,12 +1558,15 @@ function update(dt){
   if((fw||sd||K.Space)&&Math.hypot(P.x-px0,P.z-pz0)+Math.abs(P.y-py0)<.003)stuckT+=dt;else stuckT=0;
   if(stuckT>1.2){stuckT=0;if(boxedIn())freeMe()}
   if(P.y<-5)spawn();
+  }
+  ropeTick();bucketsTick(dt);
   {const d=P.y-(P.camY===undefined?P.y:P.camY);if(!P.onG||Math.abs(d)>.75||P.camY===undefined)P.camY=P.y;else P.camY+=d*Math.min(1,dt*11)}
   const cp=Math.cos(P.pitch);camDir=[Math.sin(P.yaw)*cp,Math.sin(P.pitch),Math.cos(P.yaw)*cp];
   tgt=target([P.x,P.y+1.6,P.z],camDir);
-  digUpdate(dt);tutUpdate(dt);
+  if(!ride)digUpdate(dt);tutUpdate(dt);
   const aim=$('aim');if(tgt&&tgt.ore){const T_=ORE[tgt.ore.id],tx=T_.v?`${T_.n} · ${fmt(T_.v)}`:T_.n;if(aim.textContent!==tx)aim.textContent=tx;aim.hidden=false}else aim.hidden=true;
-  const pr=atShed()?'<kbd>E</kbd> Upgrades öffnen':atTruck()?`<kbd>E</kbd> Funde verkaufen${invCount()?` (${fmt(invValue())})`:''}`:'';
+  let pr=atShed()?'<kbd>E</kbd> Upgrades öffnen':atTruck()?`<kbd>E</kbd> Funde verkaufen${invCount()+storeCount()?` (${fmt(invValue()+storeValue())})`:''}`:'';
+  if(ride)pr='<kbd>Leertaste</kbd> loslassen';else if(!pr&&st.up.winch&&st.rope){if(depthNow()>=2&&ropeNearEnd()>=1){const B=bucketLv();pr='<kbd>R</kbd> hochziehen lassen'+(B.c?` · <kbd>E</kbd> Eimer hochschicken (${B.c-buckets.length} frei)`:'')}else if(depthNow()<2&&nearWinch()&&ropeDeep()>=3)pr='<kbd>R</kbd> an der Seilwinde runterlassen'}
   $('prompt').hidden=!pr;if(pr&&$('prompt').innerHTML!==pr)$('prompt').innerHTML=pr;
   const dep=S+1-P.y;let L=0;for(let i=0;i<LAYERS.length;i++)if(dep>=LAYERS[i].d+1)L=i;
   if(L>st.maxL&&note('layer',`Neue Schicht: ${LAYERS[L].n} (ab ${LAYERS[L].d} m)`,'big')){st.maxL=L;sfx('layer')}
@@ -1519,6 +1614,7 @@ function render0(){
  lit(RP,M,eye,fc,nr,far,LR);attribs(5);
  if(sceneN&&ug<1){gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,sceneN)}
  for(const c of chunks)if(c.pn&&vis(c)){gl.bindBuffer(gl.ARRAY_BUFFER,c.pb);ptr11();gl.drawArrays(gl.TRIANGLES,0,c.pn)}
+ drawWinch();
  if(flies.length){const out=[];for(const f of flies){const e=f.t*f.t*(3-2*f.t),tx=eye[0]+fx*.7,ty=eye[1]-.35+fy*.7,tz=eye[2]+fz*.7;oreGeom(f.o,out,f.p[0]+(tx-f.p[0])*e,f.p[1]+(ty-f.p[1])*e+Math.sin(f.t*Math.PI)*.6,f.p[2]+(tz-f.p[2])*e,1-f.t*.75)}
   if(!flyBuf)flyBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,flyBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW);ptr11();gl.drawArrays(gl.TRIANGLES,0,out.length/11)}
  mpRender(M);
@@ -1532,7 +1628,7 @@ function render0(){
 }
 let fovK=1.2,last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;update(dt);render();requestAnimationFrame(frame)}
-if(TEST)window.__bf={hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
+if(TEST)window.__bf={get ride(){return ride},get buckets(){return buckets},sendBucket,winch,ropeNearEnd,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
 else requestAnimationFrame(frame);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});

@@ -34,3 +34,9 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - Gras: Halme instanziert, pro Chunk aus Gras-Dreiecken (`grassChunk`), außen `grassRing`. Wind + Ausweichen vor dem Spieler im Vertex-Shader. Dichte `GRASS_DEN`.
 - Wichtig: In GLSL nie `pow` mit negativer Basis (NaN → schwarze/weiße Punkte), nie Namen mit `gl_`. Test: `__bf.hdNaN()` zählt ungültige Pixel.
 - Wechsel zwischen HD und einfach: `hdApply()` baut den Boden neu.
+
+## Seilwinde und Eimer (seit Version 2.3)
+- `st.rope={e,p}`: Weg vom Lochanfang (`e`, letzter Stand an der Oberfläche) bis zum Lochende. `ropeTick` hängt alle 0,9 m einen Punkt an und schneidet Schleifen ab (Seilende folgt dem Spieler). Neuer Weg, wenn man über 4,5 m entfernt neu einsteigt.
+- `winchPose()`: Pfosten mit Arm und Rolle am Lochanfang. `ride` fährt den Weg ohne Kollision ab (R hoch, R an der Winde runter, Leertaste lässt los).
+- Eimer: Upgrade `bucket` (braucht `winch`, Feld `need`). `sendBucket` (E unten) füllt die wertvollsten Funde ein, Eimer fahren hoch, liefern in `st.store` (Eimerkiste) und kommen zurück. `sell()` verkauft Rucksack + Eimerkiste.
+- Zeichnen: `drawWinch()` in beiden Wegen (auch im Schattenpass). `fixState()` ergänzt fehlende Felder alter Spielstände.
