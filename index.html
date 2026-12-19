@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.2</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.3</span></p>
   </div>
 </section>
 
@@ -1538,13 +1538,16 @@ const PAGES=[
  'Seite 10. Ganz unten liegt eine Höhle aus Kristall. In ihrer Mitte schläft der Herzkristall. Ich habe ihn all die Jahre für dich aufgehoben. Hol ihn dir!'];
 
 // Stimmen: eigene Aufnahmen von Eric und Luca (voice/c1 … c7 für die Cutscene, voice/p1 … p10 für die Tagebuchseiten).
-// Solange VOX_ON aus ist, laufen Cutscene und Tagebuch nur mit Untertiteln.
-const VOX_ON=false,VOX_EXT='m4a';let voxCur=null;
-function say(text,who,id){const s={done:false,ok:false};if(TEST||!VOX_ON||!id||!opt.snd)return s;
- try{hush();const a=new Audio(`voice/${id}.${VOX_EXT}`);a.volume=clamp(opt.vol==null?1:opt.vol,0,1);voxCur=a;s.ok=true;
+// Was es noch nicht als Aufnahme gibt, läuft nur mit Untertiteln.
+const VOX_ON=true,VOX_EXT='m4a',VOX_HAVE=new Set(['c1','c2','c3','c4','c5','c6','c7']),VOXC={};let voxCur=null;
+function voxEl(id){if(!VOXC[id]){const a=new Audio(`voice/${id}.${VOX_EXT}`);a.preload='auto';VOXC[id]=a}return VOXC[id]}
+function voxPreload(){if(!TEST&&VOX_ON)for(const id of VOX_HAVE)voxEl(id)}
+function say(text,who,id){const s={done:false,ok:false,dur:0};if(TEST||!VOX_ON||!id||!VOX_HAVE.has(id)||!opt.snd)return s;
+ try{hush();const a=voxEl(id);a.currentTime=0;a.volume=clamp(opt.vol==null?1:opt.vol,0,1);voxCur=a;s.ok=true;
+  const md=()=>{if(isFinite(a.duration))s.dur=a.duration};if(a.readyState>=1)md();else a.onloadedmetadata=md;
   a.onended=()=>{s.done=true};a.onerror=()=>{s.ok=false};const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{s.ok=false})}catch(e){s.ok=false}
  return s}
-function hush(){if(voxCur){try{voxCur.pause()}catch(e){}voxCur=null}}
+function hush(){if(voxCur){try{voxCur.pause();voxCur.currentTime=0}catch(e){}voxCur=null}}
 
 // Cutscene beim neuen Spiel
 let cine=null;const OPA={x:27,y:0,z:24.6,yaw:0,col:[.42,.33,.24],ph:0,mv:0,dig:0,hitT:0},HEART_O={sd:424242,id:20,r:.7};
@@ -1560,12 +1563,12 @@ const CINE=[
  {who:'nar',sep:0,t:'Grab dich in die Tiefe, finde Uropas Tagebuchseiten und hol dir den Herzkristall zurück!',cam:u=>{const e=sm2(u),c=cine.home,ex=c[0],ey=c[1]+1.6,ez=c[2],tx=ex+Math.sin(c[3])*10,ty=ey+Math.tan(c[4])*10,tz=ez+Math.cos(c[3])*10;
    return[36+(ex-36)*e,S+16+(ey-S-16)*e,4+(ez-4)*e,28+(tx-28)*e,S+(ty-S)*e,28+(tz-28)*e]}}];
 function camLook(ex,ey,ez,tx,ty,tz){const dx=tx-ex,dy=ty-ey,dz=tz-ez;P.x=ex;P.y=ey-1.6;P.z=ez;P.camY=P.y;P.vx=P.vy=P.vz=0;P.yaw=Math.atan2(dx,dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz))}
-function cineStart(isNew){if(cine)return;hush();cine={i:-1,t:0,est:1,s:null,gap:0,isNew:!!isNew,home:[P.x,P.y,P.z,P.yaw,P.pitch]};
+function cineStart(isNew){if(cine)return;hush();voxPreload();cine={i:-1,t:0,est:1,s:null,gap:0,isNew:!!isNew,home:[P.x,P.y,P.z,P.yaw,P.pitch]};
  OPA.y=feetAt(OPA.x,OPA.z);cine.gh=[feetAt(26.9,7.6),feetAt(27.7,11)];mouseDown=false;for(const k in K)K[k]=false;document.body.classList.add('cinema');$('cine').hidden=false;cineNext()}
 function cineNext(){cine.i++;if(cine.i>=CINE.length){cineEnd();return}const L=CINE[cine.i];cine.t=0;cine.gap=0;cine.est=L.t.split(/\s+/).length*.42+1.3;
  $('subWho').textContent=L.who==='opa'?'Uropa Konrad':'Erzähler';$('subTxt').textContent=L.t;cv.classList.toggle('sep',!!L.sep);$('cine').classList.toggle('sep',!!L.sep);
  cine.s=say(L.t,L.who,'c'+(cine.i+1))}
-function cineTick(dt){const L=CINE[cine.i];if(!L)return;cine.t+=dt;const u=Math.min(1,cine.t/cine.est);const c=L.cam(u);camLook(c[0],c[1],c[2],c[3],c[4],c[5]);
+function cineTick(dt){const L=CINE[cine.i];if(!L)return;cine.t+=dt;if(cine.s&&cine.s.dur)cine.est=Math.max(2,cine.s.dur+.35);const u=Math.min(1,cine.t/cine.est);const c=L.cam(u);camLook(c[0],c[1],c[2],c[3],c[4],c[5]);
  const s=cine.s,fin=s&&s.ok?(s.done&&cine.t>1.2)||cine.t>cine.est*2.4+3:cine.t>=cine.est;
  if(fin){cine.gap+=dt;if(cine.gap>.45)cineNext()}}
 function cineEnd(){if(!cine)return;const h=cine.home;hush();cine=null;document.body.classList.remove('cinema');$('cine').hidden=true;cv.classList.remove('sep');$('cine').classList.remove('sep');
@@ -1587,7 +1590,7 @@ function renderDiary(){const n=st.pages.length;$('dCount').textContent=`${n}/10`
  $('dPage').textContent=dSel==null?'Du hast noch keine Seite gefunden. Die erste liegt ganz in der Nähe: unten im angefangenen Loch auf dem Acker.':PAGES[dSel].replace(/^Seite \d+\.\s*/,'');
  $('dList').innerHTML=PAGES.map((_,i)=>`<button data-p="${i}" ${st.pages.includes(i)?'':'disabled'} aria-pressed="${i===dSel}">${st.pages.includes(i)?i+1:'?'}</button>`).join('');
  for(const b of $('dList').querySelectorAll('button[data-p]'))b.onclick=()=>{dSel=+b.dataset.p;hush();renderDiary()};
- $('dRead').hidden=dSel==null||!VOX_ON;$('dClose').textContent=dFrom==='pause'?'Zurück':'Weiter graben'}
+ $('dRead').hidden=dSel==null||!VOX_HAVE.has('p'+(dSel+1));$('dClose').textContent=dFrom==='pause'?'Zurück':'Weiter graben'}
 function closeDiary(){hush();if(dFrom==='pause')openPause();else resume();if(dFrom==='game'&&st.pages.length===1)setTimeout(()=>toast('Alle gefundenen Seiten kannst du im Pausenmenü (P) unter „Tagebuch“ nachlesen.','',5000),400)}
 
 // Gefahren: Gas und Wasser
