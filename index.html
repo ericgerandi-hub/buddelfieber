@@ -1539,7 +1539,7 @@ const PAGES=[
 
 // Stimmen: eigene Aufnahmen von Eric und Luca (voice/c1 … c7 für die Cutscene, voice/p1 … p10 für die Tagebuchseiten).
 // Was es noch nicht als Aufnahme gibt, läuft nur mit Untertiteln.
-const VOX_ON=true,VOX_EXT='m4a',VOX_HAVE=new Set(['c1','c2','c3','c4','c5','c6','c7']),VOXC={};let voxCur=null;
+const VOX_ON=true,VOX_EXT='mp3',VOX_HAVE=new Set(['c1','c2','c3','c4','c5','c6','c7']),VOXC={};let voxCur=null;
 function voxEl(id){if(!VOXC[id]){const a=new Audio(`voice/${id}.${VOX_EXT}`);a.preload='auto';VOXC[id]=a}return VOXC[id]}
 function voxPreload(){if(!TEST&&VOX_ON)for(const id of VOX_HAVE)voxEl(id)}
 function say(text,who,id){const s={done:false,ok:false,dur:0};if(TEST||!VOX_ON||!id||!VOX_HAVE.has(id)||!opt.snd)return s;
