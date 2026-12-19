@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.4</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.5</span></p>
   </div>
 </section>
 
@@ -241,6 +241,7 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <li>Gefahren: Flackert deine Lampe, ist Gas in der Nähe. Triffst du eine Wasserader, läuft der Gang voll. Mit <kbd>Leertaste</kbd> schwimmst du nach oben</li>
       <li><kbd>H</kbd> Hilfe rufen holt dich nach oben, falls du feststeckst</li>
             <li><kbd>F</kbd> Vollbild an und aus. Das Spiel merkt sich, wie du es eingestellt hast</li>
+      <li><kbd>M</kbd> im Mehrspieler: sehen, wer mitspielt. Der Gastgeber kann dort Spieler rauswerfen</li>
       <li><kbd>P</kbd> Pause auf und zu. Dann ist die Maus frei, z. B. um den Tab zu schließen</li>
       <li>Kein Maus-Fangen möglich? Rechte Maustaste halten oder Pfeiltasten zum Umsehen</li>
     </ul>
@@ -256,6 +257,7 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <div class="card"><h3>Spiel eröffnen</h3><p>Dein Spielstand wird zur gemeinsamen Welt. Du bekommst einen Code für deine Freunde.</p><button id="mpHost">Spiel eröffnen</button></div>
       <div class="card"><h3>Beitreten</h3><p>Gib den Code ein, den dein Freund dir nennt. Dein eigener Spielstand bleibt unberührt.</p><input id="mpCode" class="inp" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="mpJoin">Beitreten</button></div>
     </div>
+    <div id="mpPl" hidden><h3 class="mph">Wer spielt mit</h3><div id="mpList"></div></div>
     <p id="mpStat" class="foot" style="font-size:16px;color:var(--dim)"></p>
     <div class="pbtns"><button class="sec" id="mpBack">Zurück</button><button class="sec" id="mpLeave" hidden>Mehrspieler verlassen</button></div>
   </div>
@@ -263,7 +265,13 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
 <style>.mpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
 .inp{min-height:44px;font:700 18px Nunito,system-ui,sans-serif;background:#1a1009;border:2px solid var(--edge);color:var(--ink);border-radius:10px;padding:0 12px;width:220px;-webkit-user-select:text;user-select:text}
 .inp:focus{outline:3px solid var(--gold);outline-offset:1px}#mpCode{text-transform:uppercase;letter-spacing:.3em;text-align:center;width:150px;margin-bottom:6px}
-#mpStat a{color:var(--gold);word-break:break-all}</style>
+#mpStat a{color:var(--gold);word-break:break-all}
+.mph{margin:4px 0 8px;font-size:20px;color:var(--gold)}
+#mpList{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.mprow{display:flex;align-items:center;gap:10px;background:#1a1009;border:2px solid var(--edge);border-radius:10px;padding:6px 10px;min-height:46px}
+.mprow i{width:14px;height:14px;border-radius:50%;flex:none}.mprow b{flex:1;font-size:18px}.mprow small{color:var(--dim);font-weight:700}
+.mprow button{min-height:36px;padding:0 14px;border-radius:9px;border:2px solid #b8432f;background:#3a1510;color:#ffd9d0;font-weight:800}
+.mprow button.sure{background:#c2412b;color:#fff}</style>
 <section id="end" class="ov dim" hidden>
   <div class="panel" style="text-align:center">
     <h2 style="font-size:clamp(34px,6vw,56px)">Der Herzkristall!</h2>
@@ -1737,13 +1745,13 @@ addEventListener('keydown',e=>{
  if(menu==='diary'&&['KeyE','Escape','Enter','Space'].includes(e.code)){e.preventDefault();closeDiary();return}
  if(menu==='shop'&&(e.code==='KeyE'||e.code==='KeyU'||e.code==='Escape')){e.preventDefault();closeShop();return}
  if(menu==='pause'&&((e.code==='Escape'&&performance.now()-pauseAt>350)||e.code==='KeyP')){e.preventDefault();resume();return}
- if(menu==='mpm'&&e.code==='Escape'){e.preventDefault();$('mpBack').click();return}
+ if(menu==='mpm'&&(e.code==='Escape'||e.code==='KeyM')){e.preventDefault();$('mpBack').click();return}
  if(menu==='pause'&&e.code==='KeyF'){e.preventDefault();toggleFS();setTimeout(renderPause,300);return}
  if(!playing||menu||busy)return;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
  K[e.code]=true;if(e.repeat)return;
  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){sprint=!sprint;sfx('sprint',sprint);toast(sprint?'Sprint an':'Sprint aus','small',1200);hudT=0}
- if(e.code==='KeyE')interact();else if(e.code==='KeyT')tutSkip();else if(e.code==='KeyU')openShop();else if(e.code==='KeyF')toggleFS();else if(e.code==='KeyR')winch();else if(e.code==='KeyQ')radar();else if(e.code==='KeyH')help();else if(e.code==='Escape'||e.code==='KeyP')openPause()});
+ if(e.code==='KeyE')interact();else if(e.code==='KeyT')tutSkip();else if(e.code==='KeyU')openShop();else if(e.code==='KeyF')toggleFS();else if(e.code==='KeyR')winch();else if(e.code==='KeyQ')radar();else if(e.code==='KeyH')help();else if(e.code==='KeyM'&&MP.on){mpOpen();mpFromKey=true}else if(e.code==='Escape'||e.code==='KeyP')openPause()});
 addEventListener('keyup',e=>{K[e.code]=false});
 
 // ---------- Mehrspieler (PeerJS wie bei Lunar Clean und Orbitalbrigade, Stern-Form)
@@ -1776,6 +1784,7 @@ const NET=(()=>{
  N.toHost=d=>{if(!N.open)return;if(TEST_BC)bc.postMessage({to:'H',from:N.id,d});else if(hostConn&&hostConn.open){try{hostConn.send(d)}catch(e){}}};
  N.toGuest=(id,d,except)=>{if(!N.open)return;(id?[id]:Object.keys(conns)).forEach(k=>{if(k===except)return;if(TEST_BC)bc.postMessage({to:k,from:'H',d});else{const c=conns[k];if(c&&c.open){try{c.send(d)}catch(e){}}}})};
  N.guests=()=>Object.keys(conns);
+ N.drop=id=>{const c=conns[id];delete conns[id];try{if(c&&c.close)c.close()}catch(e){}};
  N.close=()=>{N.open=false;try{if(bc){bc.postMessage({t:'_bye',from:N.id});bc.close()}}catch(e){}try{if(peer)peer.destroy()}catch(e){}peer=null;hostConn=null;conns={};bc=null;N.role=null};
  return N})();
 const MP_OK=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)||/[?&]net=bc/.test(location.search);
@@ -1786,10 +1795,19 @@ function mpSay(s){toast(s,'',3500);if(MP.on&&MP.role==='host')NET.toGuest(null,{
 function mpName(){const v=($('mpName').value||'').trim().slice(0,14);return v||'Buddler'}
 function mpStat(t,html){const e=$('mpStat');if(html)e.innerHTML=t;else e.textContent=t}
 function mpNewPlayer(i,name,k,x,y,z){const el=document.createElement('div');el.className='tag';el.textContent=name;$('tags').appendChild(el);return MP.pl[i]={name,k,col:MPC[k%4],x,y,z,tx:x,ty:y,tz:z,yaw:0,tyaw:0,ph:0,mv:0,dig:0,el}}
-function mpLeave(i){const p=MP.pl[i];if(!p)return;if(MP.wps&&MP.wps[i]){delete MP.wps[i];if(ride&&ride.e&&ride.e.id===i)ride=null;ropeDirty=true}p.el.remove();delete MP.pl[i];sfx('leave');toast(`${p.name} hat das Spiel verlassen.`);mpHud()}
+function mpLeave(i,why){const p=MP.pl[i];if(!p)return;if(MP.wps&&MP.wps[i]){delete MP.wps[i];if(ride&&ride.e&&ride.e.id===i)ride=null;ropeDirty=true}p.el.remove();delete MP.pl[i];sfx('leave');toast(why==='kick'?`${p.name} wurde aus dem Spiel geworfen.`:`${p.name} hat das Spiel verlassen.`);mpHud()}
 function mpRoster(){const a=[{i:'H',name:MP.name,k:0,x:P.x,y:P.y,z:P.z}];for(const i in MP.pl){const p=MP.pl[i];a.push({i,name:p.name,k:p.k,x:p.x,y:p.y,z:p.z})}return a}
-function mpHud(){const b=$('mpbox');if(!MP.on){b.hidden=true;return}b.hidden=false;const n=1+Object.keys(MP.pl).length;b.textContent=`Mehrspieler · Code ${MP.code} · ${n} ${n===1?'Spieler':'Spieler'}`}
-function mpOpen(){setMenu('mpm');$('mpName').value=opt.name||'';const can=MP_OK&&!MP.on;$('mpHost').disabled=!can;$('mpJoin').disabled=!can||started;$('mpCode').disabled=!can||started;$('mpLeave').hidden=!MP.on;
+const MPHEX=k=>{const c=MPC[k%4]||[1,1,1];return'#'+c.map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,'0')).join('')};
+function mpList(){const box=$('mpPl');if(!box)return;box.hidden=!MP.on;if(!MP.on)return;const host=MP.role==='host',rows=[];
+ const me={i:myId(),name:MP.name||'Du',k:MP.role==='host'?0:MP.k,me:true,host:host};
+ const all=[me];for(const i in MP.pl){const p=MP.pl[i];all.push({i,name:p.name,k:p.k,host:i==='H'})}
+ for(const r of all)rows.push(`<div class="mprow"><i style="background:${MPHEX(r.k)}"></i><b>${String(r.name).replace(/[<>&"]/g,'')}</b><small>${r.host?'Gastgeber':''}${r.me?(r.host?' · ':'')+'du':''}</small>${host&&!r.me?`<button data-kick="${r.i}">Rauswerfen</button>`:''}</div>`);
+ $('mpList').innerHTML=rows.join('');
+ for(const b of $('mpList').querySelectorAll('button[data-kick]'))b.onclick=()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Wirklich?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Rauswerfen'}},3000);return}mpKick(b.dataset.kick)}}
+function mpKick(id){const p=MP.pl[id];if(!p||MP.role!=='host')return;NET.toGuest(id,{t:'kick',by:MP.name||'Der Gastgeber'});setTimeout(()=>NET.drop(id),600);
+ mpLeave(id,'kick');NET.toGuest(null,{t:'left',i:id,kick:1},id);save()}
+function mpHud(){mpList();const b=$('mpbox');if(!MP.on){b.hidden=true;return}b.hidden=false;const n=1+Object.keys(MP.pl).length;b.textContent=`Mehrspieler · Code ${MP.code} · ${n} ${n===1?'Spieler':'Spieler'}`}
+function mpOpen(){setMenu('mpm');mpList();$('shopGrid2').hidden=MP.on;$('mpName').value=opt.name||'';const can=MP_OK&&!MP.on;$('mpHost').disabled=!can;$('mpJoin').disabled=!can||started;$('mpCode').disabled=!can||started;$('mpLeave').hidden=!MP.on;
  if(!MP_OK)mpStat(`Mehrspieler geht nur auf der Spiel-Seite bei GitHub, nicht hier in Claude. Dort spielst du mit Freunden: <a href="${GH_URL}" target="_blank" rel="noopener">${GH_URL}</a>`,true);
  else if(MP.on)mpStat(`Du bist im Mehrspieler. Raum-Code: ${MP.code}`);
  else if(started)mpStat('Zum Beitreten musst du zuerst das Spiel neu laden. Eröffnen geht auch jetzt.');else mpStat('')}
@@ -1831,13 +1849,14 @@ function mpMsg(from,d){
  if(d.t==='ko'){pvpKo(d);return}
  if(d.t==='init'&&MP.role==='guest'){mpInit(d);return}
  if(d.t==='join'){if(d.i!==MP.me&&!MP.pl[d.i]){mpNewPlayer(d.i,d.name,d.k,28.5,S+1,13.5);sfx('join');toast(`${d.name} spielt jetzt mit!`);mpHud()}return}
- if(d.t==='left'){mpLeave(d.i);return}
+ if(d.t==='left'){mpLeave(d.i,d.kick?'kick':0);return}
+ if(d.t==='kick'&&MP.role==='guest'&&!MP.kicked){MP.kicked=true;hush();setMenu(null);toast(`${d.by||'Der Gastgeber'} hat dich aus dem Spiel geworfen. Du kommst zurück zum Startbildschirm.`,'big',6000);setTimeout(()=>{NET.close();MP.on=false;location.reload()},3500);return}
  if(d.t==='p'){const id=d.i||from;if(id===MP.me)return;let p=MP.pl[id];if(!p){p=mpNewPlayer(id,d.n||'Buddler',d.k||0,d.x,d.y,d.z);mpHud()}p.tx=d.x;p.ty=d.y;p.tz=d.z;p.tyaw=d.yw;p.dig=d.dg;if(d.w!==undefined)wpGot(id,d.w);if(d.n&&p.name!==d.n){p.name=d.n;p.el.textContent=d.n}return}
  if(d.t==='c'){remoteCarve(d.c,d.R,d.h);return}
  if(d.t==='g'){remoteGot(d.o);return}
  if(d.t==='w'&&MP.role==='guest'){st.money=d.money;st.earned=d.earned;st.up=d.up;if(d.heart&&!st.heart){st.heart=true;$('stats').textContent='Euer Team hat den Herzkristall gefunden!';setMenu('end')}if(menu==='shop')renderShop();hudT=0;return}
  if(d.t==='say'){toast(d.s,'',3500)}}
-NET.handlers({msg:mpMsg,leave:i=>{mpLeave(i);NET.toGuest(null,{t:'left',i})},lost:()=>{toast('Die Verbindung zum Gastgeber ist weg. Das Spiel startet neu.','big',5000);MP.on=false;setTimeout(()=>location.reload(),3500)}});
+NET.handlers({msg:mpMsg,leave:i=>{mpLeave(i);NET.toGuest(null,{t:'left',i})},lost:()=>{if(MP.kicked)return;toast('Die Verbindung zum Gastgeber ist weg. Das Spiel startet neu.','big',5000);MP.on=false;setTimeout(()=>location.reload(),3500)}});
 function mpUpdate(dt){if(!MP.on)return;
  MP.sendT-=dt;MP.wpT=(MP.wpT==null?0:MP.wpT)-dt;if(MP.sendT<=0&&started){MP.sendT=.1;const wpx=MP.wpT<=0?(MP.wpT=1,wpPack()):undefined;mpSend({t:'p',w:wpx,i:MP.role==='host'?'H':undefined,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yw:+P.yaw.toFixed(2),dg:mouseDown&&(tgt||pvpAim)?1:0,n:MP.name,k:MP.k})}
  if(MP.role==='host'){MP.wT-=dt;if(MP.wT<=0||MP.dirty){MP.wT=.5;MP.dirty=false;NET.toGuest(null,{t:'w',money:st.money,earned:st.earned,up:st.up,heart:st.heart})}}
@@ -1862,7 +1881,7 @@ function mpRender(M,tags=true){const ids=MP.on?Object.keys(MP.pl):[];const out=[
   p.el.style.display='';p.el.style.transform=`translate(${(cx*.5+.5)*w}px,${(.5-cy2*.5)*h}px) translate(-50%,-100%)`}}
 let mpBuf=null;
 $('mpHost').addEventListener('click',mpHost);$('mpJoin').addEventListener('click',mpJoin);
-$('mpBack').addEventListener('click',()=>{if(playing)setMenu('pause');else setMenu(null)});
+$('mpBack').addEventListener('click',()=>{if(playing&&MP.on&&mpFromKey){mpFromKey=false;resume()}else if(playing)setMenu('pause');else setMenu(null)});let mpFromKey=false;
 $('mpLeave').addEventListener('click',()=>{save();NET.close();MP.on=false;location.reload()});
 $('mpCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)});
 
@@ -1986,7 +2005,7 @@ function render0(){
 }
 let fovK=1.2,last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;update(dt);render();requestAnimationFrame(frame)}
-if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},wEntries,winchAt,get ropeBot(){return ropeBot},get buckets(){return buckets},sendBucket,takeBuckets,bkWith,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},set hp(v){hp=v},get air(){return air},get cine(){return cine},cineStart,cineSkip,pageFound,openDiary,closeDiary,get GAS(){return GAS},get WAT(){return WAT},get waters(){return waters},get lampK(){return lampK},startFlood,waterLevel,CINE,fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
+if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},mpKick,mpList,wEntries,winchAt,get ropeBot(){return ropeBot},get buckets(){return buckets},sendBucket,takeBuckets,bkWith,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},set hp(v){hp=v},get air(){return air},get cine(){return cine},cineStart,cineSkip,pageFound,openDiary,closeDiary,get GAS(){return GAS},get WAT(){return WAT},get waters(){return waters},get lampK(){return lampK},startFlood,waterLevel,CINE,fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
 else requestAnimationFrame(frame);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});

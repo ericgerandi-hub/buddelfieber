@@ -78,3 +78,9 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - Jeder Spieler hat seine eigene Winde (`st.wp`). Sie wird jede Sekunde und sofort nach dem Aufstellen im Positionspaket `p` als `w:[px,pz,gy,dx,dz]` mitgeschickt (`wpPack`/`wpGot`), der Host leitet weiter. Fremde Winden liegen in `MP.wps[id]` ({w, bot, chk}); die Seillänge rechnet jeder selbst aus (`remoteRopeTick`, gleiche Erde).
 - `wEntries()` liefert alle Winden (eigene = `OWNW`), `winchAt()` die nächste Winde (oben am Pfosten, unten am Seil). R fährt an jeder Winde, `ride.e` merkt sich welche. Eimer gehen nur an der eigenen Winde. `winchGeom` zeichnet alle Winden über `winchOne`. Verlässt jemand das Spiel, verschwindet seine Winde.
 - Test: `test/t60.py`.
+
+## Spielerliste und Rauswerfen (seit Version 3.5)
+- Taste M (nur im Mehrspieler) oder Pause → Mehrspieler öffnet das Menü `mpm` mit „Wer spielt mit“ (`mpList`): Farbe, Name, Gastgeber, du. Die Beitreten/Eröffnen-Karten sind im Mehrspieler ausgeblendet.
+- Nur der Gastgeber sieht „Rauswerfen“ (zweimal klicken: „Wirklich?“). `mpKick(id)` schickt `{t:'kick',by}` an den Gast, trennt nach 0,6 s die Verbindung (`NET.drop`), entfernt die Figur und meldet `{t:'left',i,kick:1}` an alle anderen („X wurde aus dem Spiel geworfen“).
+- Der Gast zeigt eine Meldung und lädt nach 3,5 s neu (zurück zum Startbildschirm, sein eigener Spielstand bleibt unberührt). Kein Sperren: er kann mit dem Code wieder beitreten.
+- Test: `test/t61.py`.
