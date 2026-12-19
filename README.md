@@ -6,6 +6,9 @@ Ein 3D-Grabungsspiel im Browser. Du hast für einen Euro einen Acker ersteigert 
 
 - Grafik in vier Stufen: „Hoch“ und „Ultra“ nutzen die Grafikkarte (WebGL2: HDR-Licht, Sonnenschatten, Gras im Wind, Himmel mit Wolken, Bloom, SSAO, Sonnenstrahlen); „Niedrig“ und „Mittel“ laufen auch ohne Grafikkarte
 - Große Grabfläche: unter dem Acker jede Tiefe, unter der ganzen Wiese ab 4 m Tiefe (ca. 50 × 50 m), mit eigenen Erzen, Kisten und Steinen
+- Story: Uropa Konrad hat den Herzkristall unter dem Acker vergraben. Beim neuen Spiel erzählt eine Cutscene mit Stimmen (Sprachausgabe des Browsers) und Untertiteln die Geschichte, Leertaste überspringt
+- 10 Seiten aus Uropas Tagebuch liegen in steigender Tiefe im Boden, werden beim Finden vorgelesen und sind im Pausenmenü nachlesbar
+- Gefahren: Gasblasen (Lampe flackert in der Nähe, drinnen grüne Luft und Schaden) und Wasseradern (der Gang läuft voll, mit der Leertaste schwimmen, Luft anhalten)
 - Mehrspieler: Mitspieler mit Linksklick hauen (Schaden je nach Grabwerkzeug, wer umgehauen wird, wacht oben auf und verliert seinen Rucksack)
 - Asphaltstraße vom Laster zum Hügel mit Tunnel (Steinportal, Lampen); der Laster fährt hinein und kommt rückwärts wieder heraus
 - Aufträge am Laster: eine Kreidetafel zeigt, welche Funde gebraucht werden; wer sie abgibt, bekommt einen Bonus, der Laster fährt weg und kommt mit einem neuen Auftrag zurück

@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.0</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.1</span></p>
   </div>
 </section>
 
@@ -107,6 +107,23 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
 #tl{position:absolute;left:14px;top:14px}
 #hpbox{height:8px;border-radius:4px;background:#120a05;margin-top:6px;overflow:hidden;width:130px}#hpbar{display:block;height:100%;width:100%;background:#e8574a;transition:width .2s}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 170px 70px rgba(190,0,0,.8);opacity:0;z-index:3}
+#gasfx,#waterfx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;transition:opacity .35s}
+#gasfx{background:radial-gradient(ellipse at center,rgba(160,215,70,.28),rgba(70,130,20,.78))}
+#waterfx{background:linear-gradient(rgba(40,120,180,.55),rgba(8,40,95,.82))}
+#airbox{height:8px;border-radius:4px;background:#120a05;margin-top:6px;overflow:hidden;width:130px}#airbar{display:block;height:100%;width:100%;background:#5cc8ff;transition:width .2s}
+#c{transition:filter 1.8s}#c.sep{filter:sepia(.85) saturate(.8) contrast(1.06) brightness(.92)}
+#cine{position:fixed;inset:0;z-index:7;pointer-events:none}#cine[hidden]{display:none}
+#cine .bar{position:absolute;left:0;right:0;height:11vh;background:#000}#cine .bar.t{top:0}#cine .bar.b{bottom:0}
+#cvig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 48%,rgba(45,28,10,.6) 100%);opacity:0;transition:opacity 1.8s}#cine.sep #cvig{opacity:1}
+#sub{position:absolute;left:50%;bottom:calc(11vh + 26px);transform:translateX(-50%);width:min(940px,88vw);text-align:center;font:700 clamp(18px,2.4vw,28px)/1.35 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;transition:opacity .3s}
+#subWho{display:block;font-size:.6em;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+#cskip{position:absolute;right:20px;bottom:calc(11vh - 42px);pointer-events:auto;font:800 15px Nunito,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 12px}
+body.cinema #hud{display:none}
+.dpanel{max-width:740px}
+.parch{background:linear-gradient(#f4e7c6,#e6d1a2);color:#3b2a16;border-radius:10px;padding:20px 26px;font:600 clamp(17px,2vw,21px)/1.55 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;box-shadow:inset 0 0 40px rgba(120,80,30,.35);margin:14px 0;min-height:120px}
+.dlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dlist button{width:44px;height:40px;border-radius:9px;border:2px solid var(--edge);background:#1a1009;font-weight:800}
+.dlist button[aria-pressed=true]{background:var(--gold);color:#2a1606}.dlist button:disabled{opacity:.35;cursor:default}
 #money{font:30px/1.1 "Lilita One",Impact,sans-serif;color:var(--gold)}
 #depth{font-weight:800;color:var(--dim)}
 #tr{position:absolute;right:14px;top:14px;width:210px}
@@ -150,7 +167,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
 #tutArrow{width:38px;height:38px;fill:var(--gold);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));transition:transform .08s linear}
 </style>
 <div id="hud" hidden>
-  <div id="tl" class="box"><div id="money">0 €</div><div id="depth">Oberfläche</div><div id="hpbox" hidden><i id="hpbar"></i></div></div>
+  <div id="tl" class="box"><div id="money">0 €</div><div id="depth">Oberfläche</div><div id="hpbox" hidden><i id="hpbar"></i></div><div id="airbox" hidden><i id="airbar"></i></div></div>
   <div id="tr" class="box"><div class="t"><span>Rucksack</span><span id="packn">0/8</span></div><div id="packbar"><i></i></div><div id="packl"></div><div id="ordl"></div></div>
   <div id="cross"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="16" pathLength="100"/></svg></div>
   <div id="aim" class="box" hidden></div>
@@ -208,7 +225,7 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
     <div class="prow"><span>Grafik</span><div class="seg" id="qseg"></div></div>
     <div class="prow"><span>Maus</span><input type="range" id="sens" min="0.2" max="2.5" step="0.1" aria-label="Mausempfindlichkeit"><div class="seg"><button id="inv" aria-pressed="false">Y umdrehen</button></div></div>
     <div class="prow"><span>Ton</span><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Lautstärke"><div class="seg"><button id="snd" aria-pressed="true">An</button></div></div>
-    <div class="pbtns"><button class="pri" id="bRes">Weiter</button><button class="sec" id="bHelp">Hilfe rufen</button><button class="sec" id="bMP2">Mehrspieler</button><button class="sec" id="bTut">Tutorial neu starten</button><button class="sec" id="bReset">Neues Spiel</button></div>
+    <div class="pbtns"><button class="pri" id="bRes">Weiter</button><button class="sec" id="bHelp">Hilfe rufen</button><button class="sec" id="bMP2">Mehrspieler</button><button class="sec" id="bDiary">Tagebuch</button><button class="sec" id="bStory">Story ansehen</button><button class="sec" id="bTut">Tutorial neu starten</button><button class="sec" id="bReset">Neues Spiel</button></div>
     <ul class="help">
       <li><kbd>W A S D</kbd> laufen, <kbd>Shift</kbd> einmal drücken: Sprint an/aus</li>
       <li><kbd>Linksklick</kbd> halten, um zu graben</li>
@@ -220,6 +237,8 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <li><kbd>E</kbd> unten: Eimer mit deinen Funden am Seil hochschicken (Upgrade „Eimer“). Die leeren Eimer bleiben oben stehen, hol sie an der Winde mit <kbd>E</kbd> ab</li>
       <li>Am Laster steht eine Tafel mit einem Auftrag. Bring die Funde, dann gibt es einen Bonus, und der Laster holt einen neuen Auftrag</li>
       <li><kbd>Q</kbd> Erzradar zeigt Funde durch Wände</li>
+      <li>Im Boden liegen 10 Seiten aus Uropas Tagebuch. Sie verraten, was dich unten erwartet. Nachlesen kannst du sie hier im Pausenmenü</li>
+      <li>Gefahren: Flackert deine Lampe, ist Gas in der Nähe. Triffst du eine Wasserader, läuft der Gang voll. Mit <kbd>Leertaste</kbd> schwimmst du nach oben</li>
       <li><kbd>H</kbd> Hilfe rufen holt dich nach oben, falls du feststeckst</li>
             <li><kbd>F</kbd> Vollbild an und aus. Das Spiel merkt sich, wie du es eingestellt hast</li>
       <li><kbd>P</kbd> Pause auf und zu. Dann ist die Maus frei, z. B. um den Tab zu schließen</li>
@@ -256,7 +275,16 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
 
 <style>#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:4}#fade.on{opacity:1}
 #err{margin-top:14px;color:#ff9a7a;font-weight:800}</style>
-<div id="fade"></div><div id="hurt"></div>
+<div id="fade"></div><div id="hurt"></div><div id="gasfx"></div><div id="waterfx"></div>
+<div id="cine" hidden><div id="cvig"></div><i class="bar t"></i><i class="bar b"></i><div id="sub"><b id="subWho"></b><span id="subTxt"></span></div><button id="cskip">Leertaste: überspringen</button></div>
+<section id="diary" class="ov dim" hidden>
+  <div class="panel dpanel">
+    <div class="ph"><h2 id="dTitle">Uropas Tagebuch</h2><span class="cash" id="dCount">0/10</span></div>
+    <div id="dPage" class="parch"></div>
+    <div id="dList" class="dlist"></div>
+    <div class="pbtns"><button class="pri" id="dClose">Weiter</button><button class="sec" id="dRead">Vorlesen</button></div>
+  </div>
+</section>
 
 <script>
 {
@@ -298,7 +326,8 @@ const ORE={
  18:{n:'Schatzkiste',k:'chest',chest:1,c:[150,96,48]},
  19:{n:'Kristall',v:40,c:[186,116,255],k:'gem',s:1,e:.5},
  20:{n:'Herzkristall',k:'heart',heart:1,c:[255,110,215],e:1,s:1},
- 21:{n:'Stein',v:3,k:'stone',c:[128,126,124],s:.05}};
+ 21:{n:'Stein',v:3,k:'stone',c:[128,126,124],s:.05},
+ 22:{n:'Tagebuchseite',k:'page',page:1,c:[240,222,176],e:.3,s:.1}};
 for(const k in ORE){const o=ORE[k];o.f=o.c.map(v=>v/255);o.hex='#'+o.c.map(v=>v.toString(16).padStart(2,'0')).join('');o.e=o.e||0;o.s=o.s||0}
 const ORE_IDS=[21,9,10,11,12,13,14,15,16,17,19];
 const LB=[7,19,41,71,106],LID=[2,3,4,5,6,7];
@@ -326,7 +355,7 @@ const QUAL=[{n:'Niedrig',s:.5,f:36},{n:'Mittel',s:.75,f:50},{n:'Hoch',s:1,f:66,h
 const SKEY='buddelfieber-v2',OKEY='buddelfieber-opt';
 let st=null;
 const freshState=seed=>({tut:0,seed,money:0,inv:{},up:{tool:0,pack:0,lamp:0,boots:0,winch:0,bucket:0,radar:0},got:[],dz:null,heart:false,earned:0,blocks:0,time:0,maxL:0,pos:null,store:{},wp:null,order:null,orderN:0,maxD:0});
-function fixState(){for(const u of UPS)if(st.up[u.k]==null)st.up[u.k]=0;st.store=st.store||{};st.bkTop=Math.min(st.bkTop|0,UP.bucket.lv[st.up.bucket|0].c);st.orderN=st.orderN|0;if(st.maxD==null)st.maxD=LAYERS[st.maxL|0].d;if(!st.order||!st.order.items)newOrder();delete st.rope;if(st.wp&&!(typeof st.wp.x==='number'&&typeof st.wp.gy==='number'))st.wp=null}
+function fixState(){st.pages=Array.isArray(st.pages)?st.pages:[];st.gasDone=Array.isArray(st.gasDone)?st.gasDone:[];st.watDone=Array.isArray(st.watDone)?st.watDone:[];for(const u of UPS)if(st.up[u.k]==null)st.up[u.k]=0;st.store=st.store||{};st.bkTop=Math.min(st.bkTop|0,UP.bucket.lv[st.up.bucket|0].c);st.orderN=st.orderN|0;if(st.maxD==null)st.maxD=LAYERS[st.maxL|0].d;if(!st.order||!st.order.items)newOrder();delete st.rope;if(st.wp&&!(typeof st.wp.x==='number'&&typeof st.wp.gy==='number'))st.wp=null}
 const lv=k=>UP[k].lv[st.up[k]];
 const invCount=()=>Object.values(st.inv).reduce((a,b)=>a+b,0);
 const invValue=()=>Object.entries(st.inv).reduce((a,[id,n])=>a+ORE[id].v*n,0);
@@ -346,7 +375,7 @@ function unpackDens(b){try{unpackDens0(b)}finally{applyRoad()}}
 function unpackDens0(b){try{if(typeof b!=='string')return;if(b.startsWith('R2:')){const s=atob(b.slice(3));let k=0,left=0,val=0;
   for(let y=RY0;y<=RY1;y++)for(let z=DZ0;z<=DZ1;z++)for(let x=DX0;x<=DX1;x++){if(!left){if(k>=s.length)return;left=s.charCodeAt(k++);val=s.charCodeAt(k++)}dens[I(x,y,z)]=(val-128)/127;left--}return}
  const s=atob(b);if(s.length!==RN)return;let k=0;for(let y=RY0;y<=RY1;y++)for(let z=PZ0;z<=PZ1;z++)for(let x=PX0;x<=PX1;x++)dens[I(x,y,z)]=(s.charCodeAt(k++)-128)/127}catch(e){}}
-function save(){if(!st||!started||(MP.on&&MP.role==='guest'))return;st.pos=[P.x,P.y,P.z,P.yaw,P.pitch];st.dz=packDens();try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
+function save(){if(!st||!started||(MP.on&&MP.role==='guest'))return;st.pos=cine?cine.home.slice():[P.x,P.y,P.z,P.yaw,P.pitch];st.dz=packDens();try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s.seed==='number'&&s.up&&Array.isArray(s.got))return s}catch(e){}return null}
 
 // ---------- Dichte abfragen
@@ -406,6 +435,16 @@ function gen(seed){
   for(let k=0;k<14;k++){const q=outer();if(!q)continue;const y=S+1-(8+r2()*125);if(y>cr(q[0],q[1])-1.2)continue;if(ok2(q[0],y,q[1],1.1))add2(18,q[0],y,q[1],.5)}
   for(let k=0;k<9000;k++){const q=outer();if(!q)continue;const x=q[0],z=q[1],y=S+1-(4.5+r2()*140);if(y<4||y>cr(x,z)-.4||Math.hypot(x-VC[0],y-VC[1],z-VC[2])<VR+1.6)continue;
    const mi=mat[I(Math.round(x),Math.round(y),Math.round(z))],m=mi>1?MATS[mi]:MATS[2],g=.45+r2()*.2,o=add2(21,x,y,z,.16+r2()*.24);o.col=[m.f[0]*.45+g*.55,m.f[1]*.45+g*.53,m.f[2]*.45+g*.5]}}
+ // Uropas Tagebuchseiten (eigener Zufall, kommen hinten dran, damit alte Spielstände passen)
+ {const r3=rng((seed^0x2545f491)>>>0);
+  PAGE_D.forEach((d,k)=>{let x=28.4,y=S-.3,z=28.6;if(k>0)for(let t=0;t<40;t++){x=PX0+2+r3()*(PX1-PX0-4);z=PZ0+2+r3()*(PZ1-PZ0-4);y=S+1-d-r3()*2;if(ok(x,y,z,1))break}
+   ores.push({id:22,x,y,z,r:.42,sd:(r3()*1e9)|0,alive:true,i:ores.length,pg:k})})}
+ // Gefahren: Gasblasen und Wasseradern (nur Positionen, gehören nicht zu den Funden)
+ {const r4=rng((seed^0x9e3779b1)>>>0),far=(x,y,z)=>Math.hypot(x-VC[0],y-VC[1],z-VC[2])>VR+6,pos=(k)=>k%2?[DX0+3+r4()*(DX1-DX0-6),DZ0+3+r4()*(DZ1-DZ0-6)]:[PX0+1.5+r4()*(PX1-PX0-3),PZ0+1.5+r4()*(PZ1-PZ0-3)];
+  GAS=[];WAT=[];waters=[];
+  for(let k=0;k<14&&GAS.length<10;k++){const[x,z]=pos(k),y=S+1-(48+r4()*78),r=2.6+r4()*1.1;if(far(x,y,z))GAS.push({x,y,z,r,on:false,left:40,done:false})}
+  for(let k=0;k<12&&WAT.length<8;k++){const[x,z]=pos(k),y=S+1-(28+r4()*46),r=1.8+r4()*.8;if(far(x,y,z))WAT.push({x,y,z,r,done:false})}
+  const sv=typeof st==='object'&&st?st:{};for(const i of sv.gasDone||[])if(GAS[i])GAS[i].done=true;for(const i of sv.watDone||[])if(WAT[i])WAT[i].done=true}
  // angefangenes Loch vom Vorbesitzer
  for(const[x,y,z,R]of[[28.5,S+3.2,28,3.6],[25.8,S+2.6,30,2.6],[31.2,S+2.8,26.2,2.8],[28.2,S+1.2,28.6,2.1],[29.8,S+.6,29.6,1.5]])rawCarve(x,y,z,R,1.5);
  for(const o of ores)if(o.alive&&o.id!==19&&o.id!==20&&sD(o.x,o.y,o.z)<-.05)settle(o,true);
@@ -736,7 +775,7 @@ function hdRender(){
  fovK+=((playing&&sprint&&Math.hypot(P.vx,P.vz)>5?1.3:1.2)-fovK)*.12;const fov=fovK,w=cv.width,h=cv.height,NEAR=.06,FAR=520;
  const PR=persp(fov,w/h,NEAR,FAR),VW=lookAt(eye,tg),VP=mul(PR,VW);
  const fwd=[tg[0]-eye[0],tg[1]-eye[1],tg[2]-eye[2]];
- const LR=lv_lamp(),ug=clamp((S+1.4-eye[1])/9,0,1),far=230+(Math.max(LR*1.6,14)-230)*ug;
+ const LR=lv_lamp()*lampK,ug=clamp((S+1.4-eye[1])/9,0,1),far=230+(Math.max(LR*1.6,14)-230)*ug;
  const fogc=[.62+(.012-.62)*ug,.72+(.01-.72)*ug,.86+(.012-.86)*ug];
  const c={VP,eye,fwd,ldir:fwd,LR,ug,fogc,fogd:.0027*(1-ug)+(2.2/Math.max(LR*1.4,8))*ug,lamp:(.25+2.6*ug),sunc:[2.6,2.25,1.85],skyc:[.30,.42,.63],gndc:[.12,.11,.075],shon:eye[1]>S-30?1:0};
  hdTargets(w,h);
@@ -869,6 +908,9 @@ function oreGeom(o,out,px_,py,pz,sc){
  else if(T_.k==='chest'){const yaw=r()*6.3,s=sc,cy=Math.cos(yaw),sy=Math.sin(yaw),at=(x,y,z)=>[px_+(x*cy+z*sy)*s,py+y*s,pz+(-x*sy+z*cy)*s];
   cube(out,at(0,-.08,0),[.8*s,.44*s,.52*s],yaw,[.55,.36,.18],0,.05);cube(out,at(0,.2,0),[.84*s,.16*s,.56*s],yaw,[.45,.29,.15],0,.05);
   for(const x of[-.26,.26])cube(out,at(x,.02,0),[.08*s,.7*s,.58*s],yaw,[.36,.36,.4],0,.6);cube(out,at(0,.06,.28),[.14*s,.16*s,.05*s],yaw,[1,.78,.2],.15,1)}
+ else if(T_.k==='page'){const yaw=r()*6.3,s=sc,cy=Math.cos(yaw),sy=Math.sin(yaw),at=(x,y,z)=>[px_+(x*cy+z*sy)*s,py+y*s,pz+(-x*sy+z*cy)*s];
+  cube(out,at(0,0,0),[.5*s,.035*s,.66*s],yaw,shade(T_.f,1),T_.e,.1);cube(out,at(.05,.03,.05),[.46*s,.02*s,.6*s],yaw+.08,shade(T_.f,.92),T_.e*.8,.1);
+  for(let k=0;k<5;k++)cube(out,at(0,.045,-.22+k*.11),[.34*s,.006*s,.018*s],yaw,[.35,.24,.14],0,0)}
  else if(T_.k==='heart'){const ring=[];for(let i=0;i<6;i++){const g=i/6*Math.PI*2;ring.push([px_+Math.cos(g)*.48*sc,py,pz+Math.sin(g)*.48*sc])}const top=[px_,py+.85*sc,pz],bot=[px_,py-.6*sc,pz];
   for(let i=0;i<6;i++){const j=(i+1)%6,k=i%2?.85:1.05;tri(out,ring[i],ring[j],top,shade(T_.f,k),1,1,ctr);tri(out,ring[i],ring[j],bot,shade(T_.f,k*.8),1,1,ctr)}
   for(let k=0;k<4;k++){const g=k/4*Math.PI*2+.4;crystal(out,[px_+Math.cos(g)*.5*sc,py-.4*sc,pz+Math.sin(g)*.5*sc],[Math.cos(g)*.5,.85,Math.sin(g)*.5],.55*sc,.09*sc,[.75,.45,1],.6,1)}}
@@ -1240,6 +1282,12 @@ function sfx(k,v){if(!AU)return;
  else if(k==='engine'){const q=v==null?1:v;tone(48,1.8,'sawtooth',.07*q,0,72,{ft:'lowpass',ff:320,fq:1});tone(96,1.4,'square',.025*q,.05,140,{ft:'lowpass',ff:500,fq:1});nz(1.2,.2*q,'lowpass',260,.8,0,0,{buf:AU.brown})}
  else if(k==='beep'){tone(1050,.24,'square',.035*(v==null?1:v),0,0,{ft:'lowpass',ff:2400,fq:1})}
  else if(k==='honk'){const q=v==null?1:v;for(const t of[0,.42]){tone(330,.32,'sawtooth',.05*q,t,0,{ft:'lowpass',ff:1300,fq:1});tone(415,.32,'sawtooth',.04*q,t,0,{ft:'lowpass',ff:1300,fq:1})}}
+ else if(k==='page'){nz(.28,.14,'bandpass',3200,.8,0,1400);tone(880,.22,'sine',.03,.06);tone(1320,.34,'sine',.025,.14)}
+ else if(k==='hiss'){nz(2,.2,'highpass',3800,.7,0,2400)}
+ else if(k==='cough'){nz(.12,.35,'bandpass',760,1.3);nz(.16,.3,'bandpass',620,1.3,.24);thump(120,.08,.08);thump(110,.08,.07,.24)}
+ else if(k==='flood'){nz(3.6,.34,'lowpass',360,.7,0,1500);nz(2.6,.2,'bandpass',900,.9,.3,450);thump(55,.6,.22);for(let i=0;i<6;i++)tone(260+Math.random()*260,.1,'sine',.03,.4+i*.35,800+Math.random()*500)}
+ else if(k==='bubble'){tone(320+Math.random()*320,.09,'sine',.04,0,950+Math.random()*500)}
+ else if(k==='flicker'){nz(.05,.05,'bandpass',2600,3)}
  else if(k==='whack'){thump(150,.09,.2);metal(880,.22,.05);metal(1320,.16,.025,.01);nz(.08,.35,'bandpass',1800,1.1)}
  else if(k==='hurt'){const q=v==null?1:v;thump(75,.25,.22*(.5+q*.5));nz(.2,.4*q,'lowpass',500,.8);tone(190,.22,'sawtooth',.035*q,.02,95,{ft:'lowpass',ff:700,fq:1})}
  else if(k==='death'){thump(60,.5,.3);nz(.5,.4,'lowpass',380,.8);tone(240,.9,'triangle',.05,.15,90)}
@@ -1293,7 +1341,7 @@ function updHud(){
  $('bot').innerHTML=`<b style="color:var(--gold)">${lv('tool').n}</b> · Linksklick halten: graben · U: Upgrades · E: verkaufen${st.up.winch?' · R: Seilwinde':''}${st.up.bucket?' · E unten: Eimer':''}${st.up.radar?' · Q: Radar'+(radarCD>0?` (${Math.ceil(radarCD)})`:''):''} · H: Hilfe · F: Vollbild · P: Pause${sprint?' · <b style="color:var(--grass)">Sprint an</b>':''}`}
 function near(x,z,r){return Math.hypot(P.x-x,P.z-z)<r&&Math.abs(P.y-(S+1))<2.5}
 const atShed=()=>near(43.5,27.5,4.3),atTruck=()=>near(11.5,26.5,5.2);
-function setMenu(m){if(m&&!menu)sfx('open');else if(!m&&menu&&menu!=='end')sfx('close');menu=m;for(const id of['shop','pause','end','mpm'])$(id).hidden=m!==id;if(m){mouseDown=false;for(const k in K)K[k]=false;if(locked)try{document.exitPointerLock()}catch(e){}}}
+function setMenu(m){if(m&&!menu)sfx('open');else if(!m&&menu&&menu!=='end')sfx('close');menu=m;for(const id of['shop','pause','end','mpm','diary'])$(id).hidden=m!==id;if(m){mouseDown=false;for(const k in K)K[k]=false;if(locked)try{document.exitPointerLock()}catch(e){}}}
 const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 let fsWarned=false,fsBlocked=false,fsWas=false;
 function fsFail(){fsBlocked=true;if(fsWarned)return;fsWarned=true;toast('Vollbild ist hier gesperrt. Öffne das Spiel in einem eigenen Tab oder drück F11.','',7000)}
@@ -1319,7 +1367,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('pointerlockerror',lockFail);
 function openPause(){setMenu('pause');pauseAt=performance.now();$('pauseMoney').textContent=fmt(st.money);renderPause();save()}
 function resume(){setMenu(null);lockAndFS()}
-function renderPause(){$('qseg').innerHTML=QUAL.map((q,i)=>i>2&&!(HD.ok&&!HD.fail)?'':`<button data-q="${i}" aria-pressed="${opt.q===i}">${q.n}</button>`).join('');$('sens').value=opt.sens;$('vol').value=opt.vol;$('snd').textContent=opt.snd?'An':'Aus';$('snd').setAttribute('aria-pressed',opt.snd);$('inv').setAttribute('aria-pressed',!!opt.inv);$('bHelp').textContent=st.money>0&&!st.up.winch?'Hilfe rufen (25 €)':'Hilfe rufen (gratis)';$('bReset').textContent='Neues Spiel';delete $('bReset').dataset.sure;const fb=$('fsb');fb.textContent=isFS()?'An':'Aus';fb.setAttribute('aria-pressed',isFS())}
+function renderPause(){$('qseg').innerHTML=QUAL.map((q,i)=>i>2&&!(HD.ok&&!HD.fail)?'':`<button data-q="${i}" aria-pressed="${opt.q===i}">${q.n}</button>`).join('');$('sens').value=opt.sens;$('vol').value=opt.vol;$('snd').textContent=opt.snd?'An':'Aus';$('snd').setAttribute('aria-pressed',opt.snd);$('inv').setAttribute('aria-pressed',!!opt.inv);$('bDiary').textContent=`Tagebuch (${st.pages.length}/10)`;$('bHelp').textContent=st.money>0&&!st.up.winch?'Hilfe rufen (25 €)':'Hilfe rufen (gratis)';$('bReset').textContent='Neues Spiel';delete $('bReset').dataset.sure;const fb=$('fsb');fb.textContent=isFS()?'An':'Aus';fb.setAttribute('aria-pressed',isFS())}
 $('qseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=hdLevel();opt.q=+b.dataset.q;saveOpt();if(hdLevel()!==was)hdApply();resize();renderPause()});
 $('sens').addEventListener('input',e=>{opt.sens=+e.target.value;saveOpt()});
 $('snd').addEventListener('click',()=>{opt.snd=!opt.snd;saveOpt();renderPause();renderFS()});
@@ -1471,9 +1519,108 @@ function hurtFx(dmg){const f=$('hurt');f.style.transition='none';f.style.opacity
 function fallHurt(v){const j=lv('boots').j,safe=Math.max(3.6,j+1.2),h=v*v/(2*G);if(h<=safe)return;const dmg=(h-safe)*14;hp-=dmg;hurtT=0;
  hurtFx(dmg);
  sfx('hurt',Math.min(1,dmg/45));if(hp<=0){die();return}if(dmg>=20)toast(hp<35?'Autsch! Noch so ein Sturz, und du bist erledigt.':'Autsch! Das war tief.','small');updHp()}
-function die(by){hp=100;hurtT=9;ride=null;const n=invCount();st.inv={};busy=true;mouseDown=false;$('fade').classList.add('on');sfx('death');
+function die(o){o=typeof o==='string'?{by:o}:(o||{});const by=o.by,why=by?`${by} hat dich umgehauen!`:o.why==='gas'?'Das Gas hat dich umgehauen!':o.why==='water'?'Dir ist unter Wasser die Luft ausgegangen!':'';
+ hp=100;hurtT=9;ride=null;air=AIRMAX;gasIn=0;$('gasfx').style.opacity=0;$('waterfx').style.opacity=0;const n=invCount();st.inv={};busy=true;mouseDown=false;$('fade').classList.add('on');sfx('death');
  const fu=n?` Dein Rucksack mit ${n} ${n===1?'Fund':'Funden'} ist verloren.`:'';
- setTimeout(()=>{spawn();P.z=15.5;P.camY=P.y;$('fade').classList.remove('on');busy=false;prot=3;toast(by?`${by} hat dich umgehauen!${fu||' Du bist oben wieder aufgewacht.'}`:n?`Du bist abgestürzt!${fu}`:'Du bist abgestürzt und oben wieder aufgewacht.','big');updHud();updHp();save()},1100)}
+ setTimeout(()=>{spawn();P.z=15.5;P.camY=P.y;$('fade').classList.remove('on');busy=false;prot=3;toast(why?`${why}${fu||' Du bist oben wieder aufgewacht.'}`:n?`Du bist abgestürzt!${fu}`:'Du bist abgestürzt und oben wieder aufgewacht.','big');updHud();updHp();save()},1100)}
+// ---------- Story: Uropa Konrad, sein Tagebuch und der Herzkristall
+const PAGE_D=[2,9,17,24,36,45,62,80,100,125];
+const PAGES=[
+ 'Seite 1. Wer das hier liest, gräbt auf meinem alten Acker. Gut so! Je tiefer du gräbst, desto wertvoller wird, was du findest. Verkauf alles beim Händler am roten Laster.',
+ 'Seite 2. Im Lehm liegen Kupfer und Eisen. Spar auf eine Spitzhacke, denn durch den Stein darunter kommst du mit dem Spaten nicht.',
+ 'Seite 3. Ich bin einmal viel zu tief hinuntergesprungen und hätte mir fast die Beine gebrochen. Bau dir lieber eine Seilwinde, die zieht dich wieder hoch.',
+ 'Seite 4. Pass auf im Stein! Manchmal triffst du eine Wasserader, und dann läuft der Gang voll. Schwimm mit der Leertaste nach oben, bevor dir die Luft ausgeht.',
+ 'Seite 5. Die alten Bergleute haben hier unten Schatzkisten versteckt. Unter dem Stein kommt Granit. Dafür brauchst du den Presslufthammer.',
+ 'Seite 6. Wenn deine Lampe flackert, ist Gas in der Nähe. Wird die Luft grün, dann lauf sofort weg, sonst haut es dich um. Nach einer Weile verfliegt das Gas wieder.',
+ 'Seite 7. Silber und Gold! Hier unten hat sich das Graben schon richtig gelohnt. Aber im Basalt darunter wird es dunkel. Kauf dir ein gutes Licht.',
+ 'Seite 8. Ab hier fängt es an zu glitzern: erst Smaragde, weiter unten Rubine und Diamanten. Und trotzdem liegt der Herzkristall noch viel tiefer.',
+ 'Seite 9. Unter dem Basalt kommt das Urgestein. Das ist so hart, dass nur der Plasmabohrer hindurchkommt. Spar dein Geld dafür.',
+ 'Seite 10. Ganz unten liegt eine Höhle aus Kristall. In ihrer Mitte schläft der Herzkristall. Ich habe ihn all die Jahre für dich aufgehoben. Hol ihn dir!'];
+
+// Stimmen: Sprachausgabe des Browsers (Chrome und Edge haben gute deutsche Stimmen)
+const VO={v:[]};
+(function(){try{if(!window.speechSynthesis)return;const f=()=>{VO.v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))};f();speechSynthesis.addEventListener('voiceschanged',f)}catch(e){}})();
+const MALE=/conrad|stefan|killian|florian|kasper|ralf|jonas|markus|bernd|klaus|male|männlich|mann/i,FEM=/katja|hedda|amala|louisa|seraphina|vicki|marlene|anna|elke|female|weiblich|frau|google/i;
+function voPick(who){const v=VO.v;if(!v.length)return null;const m=v.filter(x=>MALE.test(x.name)),f=v.filter(x=>FEM.test(x.name)&&!MALE.test(x.name));
+ return who==='opa'?(m[0]||v[0]):(f[0]||v.find(x=>!m.includes(x))||v[0])}
+function say(text,who){const s={done:false,ok:false};if(TEST||!opt.snd||!window.speechSynthesis||!VO.v.length)return s;
+ try{const u=new SpeechSynthesisUtterance(text.replace(/^Seite (\d+)\./,'Seite $1:'));u.lang='de-DE';const v=voPick(who);if(v)u.voice=v;
+  const same=v&&voPick(who==='opa'?'nar':'opa')===v;u.pitch=who==='opa'?(same?.4:.72):1.04;u.rate=who==='opa'?.86:1;u.volume=clamp(opt.vol==null?1:opt.vol,0,1);
+  u.onend=u.onerror=()=>{s.done=true};VO.cur=u;s.ok=true;
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>{if(VO.cur===u)speechSynthesis.speak(u)},80)}else speechSynthesis.speak(u)}catch(e){}
+ return s}
+function hush(){VO.cur=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+
+// Cutscene beim neuen Spiel
+let cine=null;const OPA={x:27,y:0,z:24.6,yaw:0,col:[.42,.33,.24],ph:0,mv:0,dig:0,hitT:0},HEART_O={sd:424242,id:20,r:.7};
+const sm2=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function feetAt(x,z){let y=S+14;for(let k=0;k<600&&!blocked(x,y-.05,z);k++)y-=.05;return y}
+const CINE=[
+ {who:'nar',sep:1,t:'Vor vielen, vielen Jahren lebte hier ein Bergmann: dein Uropa Konrad.',cam:u=>{const a=2.25+.22*u,R=38-3*u;return[26+Math.sin(a)*R,S+22-4*u,31+Math.cos(a)*R,24+u,S-1,32+u]}},
+ {who:'opa',sep:1,opa:1,t:'Tief unten im Berg habe ich ihn gefunden: den Herzkristall. So etwas Schönes hat noch niemand gesehen.',cam:u=>[29.4-.5*u,S+2.55-.15*u,22.1+.8*u,27.1,S+1.75,24.7]},
+ {who:'opa',sep:1,opa:2,t:'Aber die Leute sind gierig. Ich vergrabe ihn so tief, dass ihn keiner findet. Nur mein Tagebuch weiß, wo er liegt.',cam:u=>[22.9+.5*u,S+5.4-.5*u,27.6,27.9,S-.1,27.0]},
+ {who:'nar',sep:1,t:'Dann verlor Konrad den Acker. Sein Tagebuch zerfiel, und die Seiten verschwanden in der Erde.',cam:u=>[35-5*u,S+2.7,34-3*u,27-2*u,S+.8,24-3*u]},
+ {who:'nar',sep:0,t:'Heute, viele Jahre später, hast du den alten Acker für einen Euro zurückgekauft.',cam:u=>{const e=sm2(u),x=26.9+.8*e,z=7.6+3.4*e,g=feetAt(x,z)+1.32,yw=.4+.07*e,pt=-.015-.045*e;return[x,g,z,x+Math.sin(yw)*10,g+Math.tan(pt)*10,z+Math.cos(yw)*10]}},
+ {who:'nar',sep:0,t:'Der Händler mit dem roten Laster kauft dir alles ab, was du findest. Davon kaufst du dir bessere Werkzeuge.',cam:u=>[18-.7*u,S+2.55,22.4+.7*u,15.6,S+2.4,24.5]},
+ {who:'nar',sep:0,t:'Grab dich in die Tiefe, finde Uropas Tagebuchseiten und hol dir den Herzkristall zurück!',cam:u=>{const e=sm2(u),c=cine.home,ex=c[0],ey=c[1]+1.6,ez=c[2],tx=ex+Math.sin(c[3])*10,ty=ey+Math.tan(c[4])*10,tz=ez+Math.cos(c[3])*10;
+   return[36+(ex-36)*e,S+16+(ey-S-16)*e,4+(ez-4)*e,28+(tx-28)*e,S+(ty-S)*e,28+(tz-28)*e]}}];
+function camLook(ex,ey,ez,tx,ty,tz){const dx=tx-ex,dy=ty-ey,dz=tz-ez;P.x=ex;P.y=ey-1.6;P.z=ez;P.camY=P.y;P.vx=P.vy=P.vz=0;P.yaw=Math.atan2(dx,dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz))}
+function cineStart(isNew){if(cine)return;hush();cine={i:-1,t:0,est:1,s:null,gap:0,isNew:!!isNew,home:[P.x,P.y,P.z,P.yaw,P.pitch]};
+ OPA.y=feetAt(OPA.x,OPA.z);mouseDown=false;for(const k in K)K[k]=false;document.body.classList.add('cinema');$('cine').hidden=false;cineNext()}
+function cineNext(){cine.i++;if(cine.i>=CINE.length){cineEnd();return}const L=CINE[cine.i];cine.t=0;cine.gap=0;cine.est=L.t.split(/\s+/).length*.42+1.3;
+ $('subWho').textContent=L.who==='opa'?'Uropa Konrad':'Erzähler';$('subTxt').textContent=L.t;cv.classList.toggle('sep',!!L.sep);$('cine').classList.toggle('sep',!!L.sep);
+ cine.s=say(L.t,L.who)}
+function cineTick(dt){const L=CINE[cine.i];if(!L)return;cine.t+=dt;const u=Math.min(1,cine.t/cine.est);const c=L.cam(u);camLook(c[0],c[1],c[2],c[3],c[4],c[5]);
+ const s=cine.s,fin=s&&s.ok?(s.done&&cine.t>1.2)||cine.t>cine.est*2.4+3:cine.t>=cine.est;
+ if(fin){cine.gap+=dt;if(cine.gap>.45)cineNext()}}
+function cineEnd(){if(!cine)return;const h=cine.home;hush();cine=null;document.body.classList.remove('cinema');$('cine').hidden=true;cv.classList.remove('sep');$('cine').classList.remove('sep');
+ [P.x,P.y,P.z,P.yaw,P.pitch]=h;P.camY=P.y;P.vx=P.vy=P.vz=0;mouseDown=false;for(const k in K)K[k]=false;hudT=0}
+function cineSkip(){cineEnd()}
+function cineGeom(out){const L=CINE[cine.i];if(!L||!L.opa)return;const u=Math.min(1,cine.t/cine.est);
+ const hx=28.4,hz=28.4;OPA.yaw=L.opa===1?Math.atan2(2.4,-2.6):Math.atan2(hx-OPA.x,hz-OPA.z);OPA.dig=L.opa===2&&u>.25?1:0;avatarGeom(out,OPA);
+ const fx=Math.sin(OPA.yaw),fz=Math.cos(OPA.yaw),rx=Math.cos(OPA.yaw),rz=-Math.sin(OPA.yaw),p0=[OPA.x+rx*.55+fx*.42,OPA.y+.98+Math.sin(TM*2.2)*.05,OPA.z+rz*.55+fz*.42];let p=p0;
+ if(L.opa===2){if(u<.35){const k=sm2(u/.35);p=[p0[0]+(hx-p0[0])*k,p0[1]+(S+.7-p0[1])*k,p0[2]+(hz-p0[2])*k]}else p=[hx,S+.7-(u-.35)/.65*5.5,hz]}
+ oreGeom(HEART_O,out,p[0],p[1],p[2],.45)}
+function extraGeom(out){if(cine)cineGeom(out);waterGeom(out)}
+
+// Tagebuch
+let dSel=null,dFrom=null;
+function pageFound(k){if(!st.pages.includes(k)){st.pages.push(k);save()}openDiary(k,'game')}
+function openDiary(k,from){dFrom=from;if(k==null)k=st.pages.length?st.pages[st.pages.length-1]:null;dSel=k;setMenu('diary');renderDiary();if(from==='game'&&k!=null)say(PAGES[k],'opa')}
+function renderDiary(){const n=st.pages.length;$('dCount').textContent=`${n}/10`;
+ $('dTitle').textContent=dSel==null?'Uropas Tagebuch':`Uropas Tagebuch · Seite ${dSel+1}`;
+ $('dPage').textContent=dSel==null?'Du hast noch keine Seite gefunden. Die erste liegt ganz in der Nähe: unten im angefangenen Loch auf dem Acker.':PAGES[dSel].replace(/^Seite \d+\.\s*/,'');
+ $('dList').innerHTML=PAGES.map((_,i)=>`<button data-p="${i}" ${st.pages.includes(i)?'':'disabled'} aria-pressed="${i===dSel}">${st.pages.includes(i)?i+1:'?'}</button>`).join('');
+ for(const b of $('dList').querySelectorAll('button[data-p]'))b.onclick=()=>{dSel=+b.dataset.p;hush();renderDiary()};
+ $('dRead').hidden=dSel==null;$('dClose').textContent=dFrom==='pause'?'Zurück':'Weiter graben'}
+function closeDiary(){hush();if(dFrom==='pause')openPause();else resume();if(dFrom==='game'&&st.pages.length===1)setTimeout(()=>toast('Alle gefundenen Seiten kannst du im Pausenmenü (P) unter „Tagebuch“ nachlesen.','',5000),400)}
+
+// Gefahren: Gas und Wasser
+const AIRMAX=10;let lampK=1,air=AIRMAX,gasIn=0,coughT=0,bubT=0,flickT=0,GAS=[],WAT=[],waters=[];
+function veinCheck(c,R){for(let i=0;i<WAT.length;i++){const w=WAT[i];if(w.done)continue;if(Math.hypot(c[0]-w.x,c[1]-w.y,c[2]-w.z)<w.r+R*.9){w.done=true;if(st&&!st.watDone.includes(i))st.watDone.push(i);startFlood(c)}}}
+function startFlood(c){const f={x:c[0],z:c[2],h:6,y0:c[1]-1.6,top:c[1]+2.3,y:c[1]-1.6,t:0};waters.push(f);
+ const d=Math.hypot(c[0]-P.x,c[1]-P.y,c[2]-P.z);if(d<14){sfx('flood');toast('Wasserader! Der Gang läuft voll. Mit der Leertaste schwimmst du nach oben!','big',4500)}}
+function waterLevel(x,z){let best=null;for(const f of waters)if(Math.abs(x-f.x)<f.h&&Math.abs(z-f.z)<f.h&&(best==null||f.y>best))best=f.y;return best}
+function waterGeom(out){for(const f of waters){const N=10,st_=f.h*2/N,col=[.07,.24,.38],ctr=[f.x,f.y-6,f.z],y=(i,j)=>f.y+.035*Math.sin(TM*2.1+i*1.3)+.03*Math.cos(TM*1.7+j*1.1);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x0=f.x-f.h+i*st_,z0=f.z-f.h+j*st_,a=[x0,y(i,j),z0],b=[x0+st_,y(i+1,j),z0],c=[x0+st_,y(i+1,j+1),z0+st_],d=[x0,y(i,j+1),z0+st_];
+   tri(out,a,b,c,col,.05,.75,ctr);tri(out,a,c,d,col,.05,.75,ctr)}}}
+function hazardTick(dt){
+ // Wasser steigt, bleibt eine Weile und läuft wieder ab
+ for(const f of waters){f.t+=dt;f.y=f.t<6?f.y0+(f.top-f.y0)*sm2(f.t/6):f.t<24?f.top:f.top-(f.top-f.y0-.3)*sm2((f.t-24)/10)}
+ waters=waters.filter(f=>f.t<34);
+ const wl=waterLevel(P.x,P.z),headU=wl!=null&&P.y+1.6<wl;
+ if(headU){air=Math.max(0,air-dt);bubT-=dt;if(bubT<=0){bubT=.5+Math.random()*.8;sfx('bubble')}}else air=Math.min(AIRMAX,air+dt*3);
+ $('waterfx').style.opacity=headU?.62:0;$('airbox').hidden=air>=AIRMAX-.01;$('airbar').style.width=(air/AIRMAX*100)+'%';
+ if(air<=0){hp-=14*dt;hurtT=0;updHp();if(hp<=0){die({why:'water'});return}}
+ // Gas: Lampe flackert in der Nähe, drinnen wird die Luft grün
+ let near=0,inG=null;for(let i=0;i<GAS.length;i++){const g=GAS[i];if(g.done)continue;if(g.on){g.left-=dt;if(g.left<=0){g.done=true;if(!st.gasDone.includes(i))st.gasDone.push(i);continue}}
+  const d=Math.hypot(P.x-g.x,P.y+1.4-g.y,P.z-g.z);if(d<g.r+4.5)near=Math.max(near,1-Math.max(0,d-g.r)/4.5);if(d<g.r)inG=g}
+ if(near>0){flickT-=dt;if(flickT<=0){flickT=.05+Math.random()*.12;const drop=Math.random()<.3+near*.3;lampK=drop?.25+Math.random()*.25:1-near*.25*Math.random();if(drop&&Math.random()<.4)sfx('flicker')}}else lampK=1;
+ if(inG){if(!inG.on){inG.on=true;sfx('hiss');toast('Gas! Die Luft wird grün. Schnell weg hier!','big',3500)}gasIn+=dt;
+  if(gasIn>.8){hp-=10*dt;hurtT=0;updHp();coughT-=dt;if(coughT<=0){coughT=1.1+Math.random()*.7;sfx('cough')}if(hp<=0){die({why:'gas'});return}}}
+ else gasIn=Math.max(0,gasIn-dt*2);
+ $('gasfx').style.opacity=Math.min(.85,gasIn*.7)}
+
 // ---- Mehrspieler: Mitspieler mit Linksklick hauen
 const PVP_R=3.3;
 function myId(){return MP.role==='host'?'H':MP.me}
@@ -1492,7 +1639,7 @@ function pvpRecv(d){if(d.to===myId()){pvpTake(d);return}const p=MP.pl[d.to];if(p
 function pvpTake(d){if(prot>0||busy||menu==='end')return;const dmg=clamp(+d.dmg||15,1,60),who=nameOf(d.i);
  hp-=dmg;hurtT=0;hurtFx(dmg);sfx('hurt',Math.min(1,dmg/40));
  if(!ride){P.vx+=(+d.kx||0)*5;P.vz+=(+d.kz||0)*5;if(P.onG){P.vy=Math.max(P.vy,3.4);P.onG=false}}
- if(hp<=0){const m={t:'ko',i:myId(),by:d.i};if(MP.role==='host')NET.toGuest(null,m);else NET.toHost(m);die(who);return}
+ if(hp<=0){const m={t:'ko',i:myId(),by:d.i};if(MP.role==='host')NET.toGuest(null,m);else NET.toHost(m);die({by:who});return}
  if(hp<35)toast(`${who} haut dich! Pass auf, gleich bist du erledigt.`,'small');updHp()}
 function pvpKo(d){const me=myId();if(d.i===me)return;if(d.by===me){sfx('buy');toast(`Du hast ${nameOf(d.i)} umgehauen!`,'big',3500)}else toast(`${nameOf(d.i)} wurde von ${nameOf(d.by)} umgehauen!`,'',3500)}
 function hpTick(dt){hurtT+=dt;if(hurtT>4&&hp<100){hp=Math.min(100,hp+7*dt);updHp()}}
@@ -1504,13 +1651,14 @@ function radar(){if(!st.up.radar){note('norad','Ein Erzradar gibt es bei den Upg
  radarT=6;radarCD=10;sfx('radar');toast(marks.length?`Radar: ${marks.length} Funde in der Nähe`:'Radar: hier ist nichts','small')}
 function moveOre(o,y){const a=cOf(Math.floor(o.x),Math.floor(o.y),Math.floor(o.z)),b=cOf(Math.floor(o.x),Math.floor(y),Math.floor(o.z));o.y=y;a.dp=b.dp=true;if(a!==b){const i=a.ores.indexOf(o);if(i>=0)a.ores.splice(i,1);b.ores.push(o)}}
 function settle(o,raw){let y=o.y;for(let k=0;k<400&&sD(o.x,y-o.r*.55,o.z)<0;k++)y-=.1;if(sD(o.x,y-o.r*.55,o.z)<0)return false;o.loose=true;if(raw)o.y=y;else if(Math.abs(y-o.y)>.01)moveOre(o,y);return true}
-function needsSpace(o){const T_=ORE[o.id];return!T_.chest&&!T_.heart}
+function needsSpace(o){const T_=ORE[o.id];return!T_.chest&&!T_.heart&&!T_.page}
 function oreHard(o){if(o.loose)return 1;if(o.id===19||o.id===20)return 5;const m=MATS[mat[I(Math.round(o.x),Math.round(o.y),Math.round(o.z))]];return m&&m.h<99?m.h:1}
 function collect(o){if(!o.alive)return;o.alive=false;st.got.push(o.i);cOf(Math.floor(o.x),Math.floor(o.y),Math.floor(o.z)).dp=true;if(MP.on)mpSend({t:'g',o:o.i});const T_=ORE[o.id];flies.push({o,t:0,p:[o.x,o.y,o.z]});clumps([o.x,o.y,o.z],T_.f,10,2.4);
  if(T_.chest){const g=Math.round(60+(S+1-o.y)*14+Math.random()*80);addMoney(g);sfx('chest');toast(`Schatzkiste! +${fmt(g)}`,'big')}
  else if(T_.heart){st.heart=true;addMoney(50000);sfx('heart');if(MP.on){if(MP.role==='guest')NET.toHost({t:'heart'});else mpSay(`${MP.name} hat den Herzkristall gefunden!`)}const m=Math.floor(st.time/60);$('stats').textContent=`${st.blocks} Grabungen · ${fmt(st.earned)} verdient · ${m} ${m===1?'Minute':'Minuten'}`;setTimeout(()=>{setMenu('end');save()},900)}
+ else if(T_.page){sfx('page');if(o.pg!=null)setTimeout(()=>pageFound(o.pg),350)}
  else{st.inv[o.id]=(st.inv[o.id]||0)+1;sfx('pick',o.id);toast(`+1 ${T_.n} (${fmt(T_.v)})`,'small',1600)}}
-function carve(c,R,maxH){const b=rawCarve(c[0],c[1],c[2],R,maxH);markT(b[0],b[1],b[2],b[3],b[4],b[5]);st.blocks++;if(MP.on)mpSend({t:'c',c:[+c[0].toFixed(3),+c[1].toFixed(3),+c[2].toFixed(3)],R,h:maxH});if(!b[6]&&c[1]>3.5&&!canDig(c[0],c[1],c[2]))note('own','Weiter geht es hier nicht.');
+function carve(c,R,maxH){const b=rawCarve(c[0],c[1],c[2],R,maxH);markT(b[0],b[1],b[2],b[3],b[4],b[5]);st.blocks++;veinCheck(c,R);if(MP.on)mpSend({t:'c',c:[+c[0].toFixed(3),+c[1].toFixed(3),+c[2].toFixed(3)],R,h:maxH});if(!b[6]&&c[1]>3.5&&!canDig(c[0],c[1],c[2]))note('own','Weiter geht es hier nicht.');
  let full=false;const cap=lv('pack').cap;
  nearOres(Math.floor(c[0]),Math.floor(c[1]),Math.floor(c[2]),o=>{if(!o.alive||Math.abs(o.x-c[0])>R+1.5||Math.abs(o.y-c[1])>R+1.5||Math.abs(o.z-c[2])>R+1.5)return;
   const free=o.loose?Math.hypot(o.x-c[0],o.y-c[1],o.z-c[2])<R:sD(o.x,o.y,o.z)<-.05;
@@ -1557,16 +1705,22 @@ function tutUpdate(dt){if(!tut)return;const T_=TUT[tut.i];tut.t+=dt;
  const go=$('tutGo'),to=T_.to&&!tut.ok?T_.to():null;go.hidden=!to;
  if(to){const rel=Math.atan2(to[0]-P.x,to[1]-P.z)-P.yaw,a=Math.atan2(Math.sin(rel),Math.cos(rel));$('tutArrow').style.transform=`rotate(${-a}rad)`;const d=Math.hypot(to[0]-P.x,to[1]-P.z);$('tutDist').textContent=d<2?'Fast da!':`noch ${Math.round(d)} m`}}
 $('bTut').addEventListener('click',()=>{resume();tutStart(0)});
+$('bDiary').addEventListener('click',()=>openDiary(null,'pause'));
+$('bStory').addEventListener('click',()=>{setMenu(null);lockAndFS();cineStart(false)});
+$('dClose').addEventListener('click',closeDiary);$('dRead').addEventListener('click',()=>{if(dSel!=null)say(PAGES[dSel],'opa')});
+$('cskip').addEventListener('click',()=>cineSkip());
 // ---------- Eingabe
 cv.addEventListener('click',()=>{if(playing&&!menu&&!locked&&!fallback)lockAndFS()});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('mousedown',e=>{if(e.button===0&&playing&&!menu&&(locked||fallback)&&e.target===cv)mouseDown=true});
+addEventListener('mousedown',e=>{if(cine)return;if(e.button===0&&playing&&!menu&&(locked||fallback)&&e.target===cv)mouseDown=true});
 addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false});
 addEventListener('mousemove',e=>{if(!playing||menu||busy)return;if(locked||(fallback&&(e.buttons&2))){
  if(skipMv>0){skipMv--;return}const mx=e.movementX||0,my=e.movementY||0;if(Math.abs(mx)>250||Math.abs(my)>250)return;
  const s=.0015*opt.sens;P.yaw-=mx*s;P.pitch=clamp(P.pitch-my*s*(opt.inv?-1:1),-PITCH,PITCH)}});
 addEventListener('blur',()=>{mouseDown=false;for(const k in K)K[k]=false});
 addEventListener('keydown',e=>{
+ if(cine){if(['Space','Enter','Escape'].includes(e.code)){e.preventDefault();cineSkip()}return}
+ if(menu==='diary'&&['KeyE','Escape','Enter','Space'].includes(e.code)){e.preventDefault();closeDiary();return}
  if(menu==='shop'&&(e.code==='KeyE'||e.code==='KeyU'||e.code==='Escape')){e.preventDefault();closeShop();return}
  if(menu==='pause'&&((e.code==='Escape'&&performance.now()-pauseAt>350)||e.code==='KeyP')){e.preventDefault();resume();return}
  if(menu==='mpm'&&e.code==='Escape'){e.preventDefault();$('mpBack').click();return}
@@ -1641,7 +1795,7 @@ function mpInit(d){const own=loadSave();st=freshState(d.seed);st.tut=own&&own.tu
  startPlay(false);mpHud();toast(`Du spielst jetzt bei ${MP.hostName||'deinem Freund'} mit!`,'big',5000)}
 function mpBuy(k,who){const u=UP[k],nx=u&&u.lv[st.up[k]+1];if(!nx||st.money<nx.p)return false;st.money-=nx.p;st.up[k]++;MP.dirty=true;sfx('buy');mpSay(`${who} hat ${nx.n} gekauft.`);if(menu==='shop')renderShop();save();return true}
 function addMoney(v,sell){if(MP.on&&MP.role==='guest')NET.toHost({t:sell?'sell':'m',v});st.money+=v;if(v>0)st.earned+=v;if(MP.on&&MP.role==='host'){MP.dirty=true;if(sell)mpSay(`${MP.name} hat für ${fmt(v)} verkauft.`)}}
-function remoteCarve(c,R,h){const b=rawCarve(c[0],c[1],c[2],R,h);markT(b[0],b[1],b[2],b[3],b[4],b[5]);
+function remoteCarve(c,R,h){const b=rawCarve(c[0],c[1],c[2],R,h);markT(b[0],b[1],b[2],b[3],b[4],b[5]);veinCheck(c,R);
  nearOres(Math.floor(c[0]),Math.floor(c[1]),Math.floor(c[2]),o=>{if(!o.alive||Math.abs(o.x-c[0])>R+1.5||Math.abs(o.y-c[1])>R+1.5||Math.abs(o.z-c[2])>R+1.5)return;
   if(o.loose){if(sD(o.x,o.y-o.r*.55,o.z)<-.1)settle(o);return}if(sD(o.x,o.y,o.z)<-.05)settle(o)});
  const mi=matNear(c,[0,-1,0]),m=MATS[mi]||MATS[2];clumps(c,m.f,5);const dd=Math.hypot(c[0]-P.x,c[1]-P.y,c[2]-P.z);if(dd<14)sfx('dig',{m:mi,t:-1,v:.85*(1-dd/14),pan:panTo(c[0],c[2])})}
@@ -1687,9 +1841,9 @@ function avatarGeom(out,p){const cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),L=(lx,ly,
  const sd=dg?Rd(0,-.75,.66):Rd(0,-.2,1);cyl(out,[hr[0]-sd[0]*.25,hr[1]-sd[1]*.25,hr[2]-sd[2]*.25],sd,1,.025,5,[.55,.38,.22]);const bl=[hr[0]+sd[0]*.82,hr[1]+sd[1]*.82,hr[2]+sd[2]*.82];cube(out,bl,[.22,.05,.24],y,[.64,.66,.7],0,.8);
  ico(out,L(0,1.55,0),.19,skin,1.08);for(const s of[-1,1])cube(out,L(s*.07,1.58,.17),[.045,.05,.02],y,dk,0,0);
  cyl(out,L(0,1.64,0),[0,1,0],.15,.215,10,hat,0,.5,.15);cyl(out,L(0,1.63,0),[0,1,0],.03,.27,10,hat,0,.5);cube(out,L(0,1.72,.2),[.1,.07,.04],y,[1,.95,.7],1,1)}
-function mpRender(M,tags=true){if(!MP.on)return;const ids=Object.keys(MP.pl);if(!ids.length)return;const out=[];for(const i of ids)avatarGeom(out,MP.pl[i]);
+function mpRender(M,tags=true){const ids=MP.on?Object.keys(MP.pl):[];const out=[];for(const i of ids)avatarGeom(out,MP.pl[i]);extraGeom(out);if(!out.length)return;
  if(!mpBuf)mpBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mpBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW);ptr11();gl.drawArrays(gl.TRIANGLES,0,out.length/11);
- if(!tags)return;const w=innerWidth,h=innerHeight;for(const i of ids){const p=MP.pl[i],x=p.x,y=p.y+2.1,z=p.z,cw=M[3]*x+M[7]*y+M[11]*z+M[15];
+ if(!tags||!ids.length)return;const w=innerWidth,h=innerHeight;for(const i of ids){const p=MP.pl[i],x=p.x,y=p.y+2.1,z=p.z,cw=M[3]*x+M[7]*y+M[11]*z+M[15];
   if(cw<.2||Math.hypot(x-P.x,z-P.z)>70){p.el.style.display='none';continue}const cx=(M[0]*x+M[4]*y+M[8]*z+M[12])/cw,cy2=(M[1]*x+M[5]*y+M[9]*z+M[13])/cw;
   p.el.style.display='';p.el.style.transform=`translate(${(cx*.5+.5)*w}px,${(.5-cy2*.5)*h}px) translate(-50%,-100%)`}}
 let mpBuf=null;
@@ -1700,7 +1854,7 @@ $('mpCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCa
 
 // ---------- Spiel starten
 function newGame(){st=freshState(Math.floor(Math.random()*1e9));fixState();gen(st.seed);buildWorld();spawn();parts=[];marks=[];flies=[];startPlay(true)}
-function startPlay(isNew){playing=true;started=true;$('start').hidden=true;$('hud').hidden=false;setMenu(null);ac();lockAndFS();
+function startPlay(isNew){playing=true;started=true;$('start').hidden=true;$('hud').hidden=false;setMenu(null);ac();lockAndFS();if(isNew&&!TEST&&!(MP.on&&MP.role==='guest'))cineStart(true);
  if(st.tut==null)st.tut=0;if(st.tut<TUT.length)tutStart(st.tut);else{tut=null;$('tut').hidden=true}
  if(isNew)save()}
 let hasSave=false;
@@ -1725,15 +1879,17 @@ addEventListener('resize',resize);resize();
 let stuckT=0,orbit=.9,saveT=0,fpsN=0,fpsT=0,lowT=0,TM=0;
 function update(dt){
  TM+=dt;mpUpdate(dt);
- if(playing&&!menu&&!busy){
+ if(cine)cineTick(dt);
+ if(playing&&!menu&&!busy&&!cine){
   st.time+=dt;
   if(K.ArrowLeft)P.yaw+=2.2*dt;if(K.ArrowRight)P.yaw-=2.2*dt;if(K.ArrowUp)P.pitch=clamp(P.pitch+1.6*dt,-PITCH,PITCH);if(K.ArrowDown)P.pitch=clamp(P.pitch-1.6*dt,-PITCH,PITCH);
   if(ride){rideTick(dt);if(ride&&K.Space){ride=null;toast('Losgelassen.','small')}}else{
   const fw=(K.KeyW?1:0)-(K.KeyS?1:0),sd=(K.KeyD?1:0)-(K.KeyA?1:0),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
-  let vx=sy*fw-cy*sd,vz=cy*fw+sy*sd;const l=Math.hypot(vx,vz),sp=sprint?6.4:4.3;if(l){vx=vx/l*sp;vz=vz/l*sp}
+  const wl=waterLevel(P.x,P.z),inW=wl!=null&&P.y+.7<wl;
+  let vx=sy*fw-cy*sd,vz=cy*fw+sy*sd;const l=Math.hypot(vx,vz),sp=(sprint?6.4:4.3)*(inW?.6:1);if(l){vx=vx/l*sp;vz=vz/l*sp}
   const a=Math.min(1,(P.onG?16:6)*dt);P.vx+=(vx-P.vx)*a;P.vz+=(vz-P.vz)*a;if(!fw&&!sd&&Math.hypot(P.vx,P.vz)<.06){P.vx=0;P.vz=0}
-  if(K.Space&&P.onG){P.vy=Math.sqrt(2*G*(lv('boots').j+.12));P.onG=false;sfx('jump')}
-  P.vy=Math.max(P.vy-G*dt,-40);const px0=P.x,py0=P.y,pz0=P.z,vy0=P.vy;
+  if(K.Space&&P.onG&&!inW){P.vy=Math.sqrt(2*G*(lv('boots').j+.12));P.onG=false;sfx('jump')}
+  if(inW){P.vy=Math.max(P.vy-G*.14*dt,-2.4);if(K.Space)P.vy=Math.min(P.vy+20*dt,3.3)}else P.vy=Math.max(P.vy-G*dt,-40);const px0=P.x,py0=P.y,pz0=P.z,vy0=P.vy;
   const n=Math.max(1,Math.ceil(Math.max(Math.abs(P.vx),Math.abs(P.vy),Math.abs(P.vz))*dt/.22)),h=dt/n,wasG=P.onG;P.onG=false;
   for(let i=0;i<n;i++){const g=(wasG||P.onG)&&!!(fw||sd);moveH('x',P.vx*h,g);moveH('z',P.vz*h,g);moveV(P.vy*h)}
   if(wasG&&!P.onG&&P.vy<=0)snap();if(blocked(P.x,P.y,P.z))unstick();
@@ -1742,7 +1898,7 @@ function update(dt){
   if(stuckT>1.2){stuckT=0;if(boxedIn())freeMe()}
   if(P.y<-5)spawn();
   }
-  ropeTick(dt);bucketsTick(dt);truckTick(dt);hpTick(dt);
+  ropeTick(dt);bucketsTick(dt);truckTick(dt);hpTick(dt);hazardTick(dt);
   {const d=P.y-(P.camY===undefined?P.y:P.camY);if(!P.onG||Math.abs(d)>.75||P.camY===undefined)P.camY=P.y;else P.camY+=d*Math.min(1,dt*11)}
   const cp=Math.cos(P.pitch);camDir=[Math.sin(P.yaw)*cp,Math.sin(P.pitch),Math.cos(P.yaw)*cp];
   tgt=target([P.x,P.y+1.6,P.z],camDir);
@@ -1783,7 +1939,7 @@ function render0(){
  if(playing){eye=[P.x,(P.camY===undefined?P.y:P.camY)+1.6,P.z];const cp=Math.cos(P.pitch);tg=[eye[0]+Math.sin(P.yaw)*cp,eye[1]+Math.sin(P.pitch),eye[2]+Math.cos(P.yaw)*cp]}
  else{eye=[28+Math.cos(orbit)*21,S+11,28+Math.sin(orbit)*21];tg=[28,S-.5,28]}
  fovK+=((playing&&sprint&&Math.hypot(P.vx,P.vz)>5?1.3:1.2)-fovK)*.12;const fov=fovK,M=mul(persp(fov,cv.width/cv.height,.06,420),lookAt(eye,tg));
- const LR=lv('lamp').r,ug=clamp((S+1.4-eye[1])/9,0,1);
+ const LR=lv('lamp').r*lampK,ug=clamp((S+1.4-eye[1])/9,0,1);
  const far=230+(Math.max(LR*1.6,14)-230)*ug,nr=40*(1-ug)+1.5*ug;
  const fc=[HZ[0]+(.03-HZ[0])*ug,HZ[1]+(.022-HZ[1])*ug,HZ[2]+(.018-HZ[2])*ug];
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(fc[0],fc[1],fc[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -1815,7 +1971,7 @@ function render0(){
 }
 let fovK=1.2,last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;update(dt);render();requestAnimationFrame(frame)}
-if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},get buckets(){return buckets},sendBucket,takeBuckets,bkWith,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
+if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},get buckets(){return buckets},sendBucket,takeBuckets,bkWith,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},set hp(v){hp=v},get air(){return air},get cine(){return cine},cineStart,cineSkip,pageFound,openDiary,closeDiary,get GAS(){return GAS},get WAT(){return WAT},get waters(){return waters},get lampK(){return lampK},startFlood,waterLevel,CINE,fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
 else requestAnimationFrame(frame);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
