@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.1</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.2</span></p>
   </div>
 </section>
 
@@ -1537,19 +1537,14 @@ const PAGES=[
  'Seite 9. Unter dem Basalt kommt das Urgestein. Das ist so hart, dass nur der Plasmabohrer hindurchkommt. Spar dein Geld dafür.',
  'Seite 10. Ganz unten liegt eine Höhle aus Kristall. In ihrer Mitte schläft der Herzkristall. Ich habe ihn all die Jahre für dich aufgehoben. Hol ihn dir!'];
 
-// Stimmen: Sprachausgabe des Browsers (Chrome und Edge haben gute deutsche Stimmen)
-const VO={v:[]};
-(function(){try{if(!window.speechSynthesis)return;const f=()=>{VO.v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))};f();speechSynthesis.addEventListener('voiceschanged',f)}catch(e){}})();
-const MALE=/conrad|stefan|killian|florian|kasper|ralf|jonas|markus|bernd|klaus|male|männlich|mann/i,FEM=/katja|hedda|amala|louisa|seraphina|vicki|marlene|anna|elke|female|weiblich|frau|google/i;
-function voPick(who){const v=VO.v;if(!v.length)return null;const m=v.filter(x=>MALE.test(x.name)),f=v.filter(x=>FEM.test(x.name)&&!MALE.test(x.name));
- return who==='opa'?(m[0]||v[0]):(f[0]||v.find(x=>!m.includes(x))||v[0])}
-function say(text,who){const s={done:false,ok:false};if(TEST||!opt.snd||!window.speechSynthesis||!VO.v.length)return s;
- try{const u=new SpeechSynthesisUtterance(text.replace(/^Seite (\d+)\./,'Seite $1:'));u.lang='de-DE';const v=voPick(who);if(v)u.voice=v;
-  const same=v&&voPick(who==='opa'?'nar':'opa')===v;u.pitch=who==='opa'?(same?.4:.72):1.04;u.rate=who==='opa'?.86:1;u.volume=clamp(opt.vol==null?1:opt.vol,0,1);
-  u.onend=u.onerror=()=>{s.done=true};VO.cur=u;s.ok=true;
-  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>{if(VO.cur===u)speechSynthesis.speak(u)},80)}else speechSynthesis.speak(u)}catch(e){}
+// Stimmen: eigene Aufnahmen von Eric und Luca (voice/c1 … c7 für die Cutscene, voice/p1 … p10 für die Tagebuchseiten).
+// Solange VOX_ON aus ist, laufen Cutscene und Tagebuch nur mit Untertiteln.
+const VOX_ON=false,VOX_EXT='m4a';let voxCur=null;
+function say(text,who,id){const s={done:false,ok:false};if(TEST||!VOX_ON||!id||!opt.snd)return s;
+ try{hush();const a=new Audio(`voice/${id}.${VOX_EXT}`);a.volume=clamp(opt.vol==null?1:opt.vol,0,1);voxCur=a;s.ok=true;
+  a.onended=()=>{s.done=true};a.onerror=()=>{s.ok=false};const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{s.ok=false})}catch(e){s.ok=false}
  return s}
-function hush(){VO.cur=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function hush(){if(voxCur){try{voxCur.pause()}catch(e){}voxCur=null}}
 
 // Cutscene beim neuen Spiel
 let cine=null;const OPA={x:27,y:0,z:24.6,yaw:0,col:[.42,.33,.24],ph:0,mv:0,dig:0,hitT:0},HEART_O={sd:424242,id:20,r:.7};
@@ -1560,16 +1555,16 @@ const CINE=[
  {who:'opa',sep:1,opa:1,t:'Tief unten im Berg habe ich ihn gefunden: den Herzkristall. So etwas Schönes hat noch niemand gesehen.',cam:u=>[29.4-.5*u,S+2.55-.15*u,22.1+.8*u,27.1,S+1.75,24.7]},
  {who:'opa',sep:1,opa:2,t:'Aber die Leute sind gierig. Ich vergrabe ihn so tief, dass ihn keiner findet. Nur mein Tagebuch weiß, wo er liegt.',cam:u=>[22.9+.5*u,S+5.4-.5*u,27.6,27.9,S-.1,27.0]},
  {who:'nar',sep:1,t:'Dann verlor Konrad den Acker. Sein Tagebuch zerfiel, und die Seiten verschwanden in der Erde.',cam:u=>[35-5*u,S+2.7,34-3*u,27-2*u,S+.8,24-3*u]},
- {who:'nar',sep:0,t:'Heute, viele Jahre später, hast du den alten Acker für einen Euro zurückgekauft.',cam:u=>{const e=sm2(u),x=26.9+.8*e,z=7.6+3.4*e,g=feetAt(x,z)+1.32,yw=.4+.07*e,pt=-.015-.045*e;return[x,g,z,x+Math.sin(yw)*10,g+Math.tan(pt)*10,z+Math.cos(yw)*10]}},
+ {who:'nar',sep:0,t:'Heute, viele Jahre später, hast du den alten Acker für einen Euro zurückgekauft.',cam:u=>{const e=sm2(u),x=26.9+.8*e,z=7.6+3.4*e,g=cine.gh[0]+(cine.gh[1]-cine.gh[0])*e+1.32,yw=.4+.07*e,pt=-.015-.045*e;return[x,g,z,x+Math.sin(yw)*10,g+Math.tan(pt)*10,z+Math.cos(yw)*10]}},
  {who:'nar',sep:0,t:'Der Händler mit dem roten Laster kauft dir alles ab, was du findest. Davon kaufst du dir bessere Werkzeuge.',cam:u=>[18-.7*u,S+2.55,22.4+.7*u,15.6,S+2.4,24.5]},
  {who:'nar',sep:0,t:'Grab dich in die Tiefe, finde Uropas Tagebuchseiten und hol dir den Herzkristall zurück!',cam:u=>{const e=sm2(u),c=cine.home,ex=c[0],ey=c[1]+1.6,ez=c[2],tx=ex+Math.sin(c[3])*10,ty=ey+Math.tan(c[4])*10,tz=ez+Math.cos(c[3])*10;
    return[36+(ex-36)*e,S+16+(ey-S-16)*e,4+(ez-4)*e,28+(tx-28)*e,S+(ty-S)*e,28+(tz-28)*e]}}];
 function camLook(ex,ey,ez,tx,ty,tz){const dx=tx-ex,dy=ty-ey,dz=tz-ez;P.x=ex;P.y=ey-1.6;P.z=ez;P.camY=P.y;P.vx=P.vy=P.vz=0;P.yaw=Math.atan2(dx,dz);P.pitch=Math.atan2(dy,Math.hypot(dx,dz))}
 function cineStart(isNew){if(cine)return;hush();cine={i:-1,t:0,est:1,s:null,gap:0,isNew:!!isNew,home:[P.x,P.y,P.z,P.yaw,P.pitch]};
- OPA.y=feetAt(OPA.x,OPA.z);mouseDown=false;for(const k in K)K[k]=false;document.body.classList.add('cinema');$('cine').hidden=false;cineNext()}
+ OPA.y=feetAt(OPA.x,OPA.z);cine.gh=[feetAt(26.9,7.6),feetAt(27.7,11)];mouseDown=false;for(const k in K)K[k]=false;document.body.classList.add('cinema');$('cine').hidden=false;cineNext()}
 function cineNext(){cine.i++;if(cine.i>=CINE.length){cineEnd();return}const L=CINE[cine.i];cine.t=0;cine.gap=0;cine.est=L.t.split(/\s+/).length*.42+1.3;
  $('subWho').textContent=L.who==='opa'?'Uropa Konrad':'Erzähler';$('subTxt').textContent=L.t;cv.classList.toggle('sep',!!L.sep);$('cine').classList.toggle('sep',!!L.sep);
- cine.s=say(L.t,L.who)}
+ cine.s=say(L.t,L.who,'c'+(cine.i+1))}
 function cineTick(dt){const L=CINE[cine.i];if(!L)return;cine.t+=dt;const u=Math.min(1,cine.t/cine.est);const c=L.cam(u);camLook(c[0],c[1],c[2],c[3],c[4],c[5]);
  const s=cine.s,fin=s&&s.ok?(s.done&&cine.t>1.2)||cine.t>cine.est*2.4+3:cine.t>=cine.est;
  if(fin){cine.gap+=dt;if(cine.gap>.45)cineNext()}}
@@ -1586,13 +1581,13 @@ function extraGeom(out){if(cine)cineGeom(out);waterGeom(out)}
 // Tagebuch
 let dSel=null,dFrom=null;
 function pageFound(k){if(!st.pages.includes(k)){st.pages.push(k);save()}openDiary(k,'game')}
-function openDiary(k,from){dFrom=from;if(k==null)k=st.pages.length?st.pages[st.pages.length-1]:null;dSel=k;setMenu('diary');renderDiary();if(from==='game'&&k!=null)say(PAGES[k],'opa')}
+function openDiary(k,from){dFrom=from;if(k==null)k=st.pages.length?st.pages[st.pages.length-1]:null;dSel=k;setMenu('diary');renderDiary();if(from==='game'&&k!=null)say(PAGES[k],'opa','p'+(k+1))}
 function renderDiary(){const n=st.pages.length;$('dCount').textContent=`${n}/10`;
  $('dTitle').textContent=dSel==null?'Uropas Tagebuch':`Uropas Tagebuch · Seite ${dSel+1}`;
  $('dPage').textContent=dSel==null?'Du hast noch keine Seite gefunden. Die erste liegt ganz in der Nähe: unten im angefangenen Loch auf dem Acker.':PAGES[dSel].replace(/^Seite \d+\.\s*/,'');
  $('dList').innerHTML=PAGES.map((_,i)=>`<button data-p="${i}" ${st.pages.includes(i)?'':'disabled'} aria-pressed="${i===dSel}">${st.pages.includes(i)?i+1:'?'}</button>`).join('');
  for(const b of $('dList').querySelectorAll('button[data-p]'))b.onclick=()=>{dSel=+b.dataset.p;hush();renderDiary()};
- $('dRead').hidden=dSel==null;$('dClose').textContent=dFrom==='pause'?'Zurück':'Weiter graben'}
+ $('dRead').hidden=dSel==null||!VOX_ON;$('dClose').textContent=dFrom==='pause'?'Zurück':'Weiter graben'}
 function closeDiary(){hush();if(dFrom==='pause')openPause();else resume();if(dFrom==='game'&&st.pages.length===1)setTimeout(()=>toast('Alle gefundenen Seiten kannst du im Pausenmenü (P) unter „Tagebuch“ nachlesen.','',5000),400)}
 
 // Gefahren: Gas und Wasser
@@ -1707,7 +1702,7 @@ function tutUpdate(dt){if(!tut)return;const T_=TUT[tut.i];tut.t+=dt;
 $('bTut').addEventListener('click',()=>{resume();tutStart(0)});
 $('bDiary').addEventListener('click',()=>openDiary(null,'pause'));
 $('bStory').addEventListener('click',()=>{setMenu(null);lockAndFS();cineStart(false)});
-$('dClose').addEventListener('click',closeDiary);$('dRead').addEventListener('click',()=>{if(dSel!=null)say(PAGES[dSel],'opa')});
+$('dClose').addEventListener('click',closeDiary);$('dRead').addEventListener('click',()=>{if(dSel!=null)say(PAGES[dSel],'opa','p'+(dSel+1))});
 $('cskip').addEventListener('click',()=>cineSkip());
 // ---------- Eingabe
 cv.addEventListener('click',()=>{if(playing&&!menu&&!locked&&!fallback)lockAndFS()});
