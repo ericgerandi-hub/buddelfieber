@@ -84,3 +84,11 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - Nur der Gastgeber sieht „Rauswerfen“ (zweimal klicken: „Wirklich?“). `mpKick(id)` schickt `{t:'kick',by}` an den Gast, trennt nach 0,6 s die Verbindung (`NET.drop`), entfernt die Figur und meldet `{t:'left',i,kick:1}` an alle anderen („X wurde aus dem Spiel geworfen“).
 - Der Gast zeigt eine Meldung und lädt nach 3,5 s neu (zurück zum Startbildschirm, sein eigener Spielstand bleibt unberührt). Kein Sperren: er kann mit dem Code wieder beitreten.
 - Test: `test/t61.py`.
+
+## Eimer an jeder Winde, Kiste neben der Winde (seit Version 3.6)
+- Eimer gehen an jeder Seilwinde (eigene oder fremde). Kein „Eimerkiste“-Lager mehr, das beim Verkaufen automatisch mitverkauft wurde: Was ein Eimer hochbringt, liegt sichtbar in einer Holzkiste neben dieser Winde (`CR[Besitzer-ID]`, `crateGeom`). Oben an der Winde nimmt E die Funde (so viele in den Rucksack passen) und die eigenen leeren Eimer mit; verkauft wird nur noch der Rucksack.
+- Leere Eimer: `st.bkAt[Winden-ID]` = Anzahl, die bei dieser Winde stehen (gehören dem Absender). Werden im Positionspaket als `bk` mitgeschickt (`MP.bkOf`), damit alle sie an der Winde sehen.
+- Mehrspieler: Der Gastgeber verwaltet alle Kisten. Gäste schicken `cr+` (Eimer kommt an) und `cr-` (ausräumen, mit freiem Platz), der Gastgeber antwortet `crg` und schickt jede Änderung als `cr` an alle. `init` enthält `cr`. Aufsteigende Eimer werden als `bk` an alle gemeldet und nur angezeigt. Geht ein Gast, wandert seine Kiste zum Gastgeber.
+- Alte Spielstände: `st.store` (Eimerkiste) und `st.bkTop` werden in die Kiste bzw. `st.bkAt` übernommen. Gespeichert wird die eigene Kiste als `st.crate`.
+- Test: `test/t62.py`.
+

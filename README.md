@@ -17,3 +17,4 @@ Ein 3D-Grabungsspiel im Browser. Du hast für einen Euro einen Acker ersteigert 
 - Mehrspieler mit Raum-Code (PeerJS), bis 4 Spieler
 - Sounds werden live erzeugt (WebAudio, keine Dateien): Schritte je nach Boden, Springen, Landen, Graben je nach Werkzeug, Funde, Verkauf, Vögel, Wind, Höhlenhall und Tropfen
 - Tasten: WASD, Maus, Linksklick halten = graben, Leertaste, Shift = Sprint an/aus, E verkaufen, U Upgrades, R Seilwinde, Q Erzradar, H Hilfe, F Vollbild, T Tutorial überspringen, P Pause
+- Eimer bringen Funde in eine Kiste neben der Seilwinde; jeder kann sie dort mit E ausräumen und am Laster verkaufen (auch im Mehrspieler)
