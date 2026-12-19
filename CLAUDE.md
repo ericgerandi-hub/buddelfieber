@@ -73,3 +73,8 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - Gefahren: `GAS` (10 Blasen 48–126 m) und `WAT` (8 Adern 28–74 m) mit eigenem Zufall in `gen`, erledigte in `st.gasDone`/`st.watDone`. `hazardTick`: Gas lässt in der Nähe die Lampe flackern (`lampK` × Lampenreichweite in beiden Renderwegen), drinnen grüne Luft `#gasfx`, Husten, 10 Leben/s; Blase verfliegt 40 s nach dem Öffnen. Wasser: `veinCheck` in `carve`/`remoteCarve` → `startFlood` (Fläche 12×12 m, steigt 6 s um ~4 m, bleibt 18 s, läuft 10 s ab), `waterGeom` zeichnet die Oberfläche, im Wasser langsamer, Leertaste schwimmt hoch, Luft 10 s (`#airbox`), danach 14 Leben/s. `die({why:'gas'|'water'|by})` gibt passende Meldungen.
 - Tests: `test/t56.py` (Cutscene, Seiten, Wasser, Gas), `t57.py` (alter Spielstand lädt mit gleichen Fund-Nummern).
 
+
+## Seilwinden im Mehrspieler (seit Version 3.4)
+- Jeder Spieler hat seine eigene Winde (`st.wp`). Sie wird jede Sekunde und sofort nach dem Aufstellen im Positionspaket `p` als `w:[px,pz,gy,dx,dz]` mitgeschickt (`wpPack`/`wpGot`), der Host leitet weiter. Fremde Winden liegen in `MP.wps[id]` ({w, bot, chk}); die Seillänge rechnet jeder selbst aus (`remoteRopeTick`, gleiche Erde).
+- `wEntries()` liefert alle Winden (eigene = `OWNW`), `winchAt()` die nächste Winde (oben am Pfosten, unten am Seil). R fährt an jeder Winde, `ride.e` merkt sich welche. Eimer gehen nur an der eigenen Winde. `winchGeom` zeichnet alle Winden über `winchOne`. Verlässt jemand das Spiel, verschwindet seine Winde.
+- Test: `test/t60.py`.
