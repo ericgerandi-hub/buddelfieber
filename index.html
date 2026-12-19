@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 2.9</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.0</span></p>
   </div>
 </section>
 
@@ -123,6 +123,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
 #cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
 #cross::before{left:21px;top:15px;width:2px;height:14px}
 #cross::after{left:15px;top:21px;width:14px;height:2px}
+#cross.pvp::before,#cross.pvp::after{background:#ff4b3a}
 #cross svg{position:absolute;inset:0;transform:rotate(-90deg)}
 #ring{fill:none;stroke:var(--gold);stroke-width:4;stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round}
 #aim{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);font-weight:800;font-size:15px;padding:3px 10px;white-space:nowrap}
@@ -1239,6 +1240,7 @@ function sfx(k,v){if(!AU)return;
  else if(k==='engine'){const q=v==null?1:v;tone(48,1.8,'sawtooth',.07*q,0,72,{ft:'lowpass',ff:320,fq:1});tone(96,1.4,'square',.025*q,.05,140,{ft:'lowpass',ff:500,fq:1});nz(1.2,.2*q,'lowpass',260,.8,0,0,{buf:AU.brown})}
  else if(k==='beep'){tone(1050,.24,'square',.035*(v==null?1:v),0,0,{ft:'lowpass',ff:2400,fq:1})}
  else if(k==='honk'){const q=v==null?1:v;for(const t of[0,.42]){tone(330,.32,'sawtooth',.05*q,t,0,{ft:'lowpass',ff:1300,fq:1});tone(415,.32,'sawtooth',.04*q,t,0,{ft:'lowpass',ff:1300,fq:1})}}
+ else if(k==='whack'){thump(150,.09,.2);metal(880,.22,.05);metal(1320,.16,.025,.01);nz(.08,.35,'bandpass',1800,1.1)}
  else if(k==='hurt'){const q=v==null?1:v;thump(75,.25,.22*(.5+q*.5));nz(.2,.4*q,'lowpass',500,.8);tone(190,.22,'sawtooth',.035*q,.02,95,{ft:'lowpass',ff:700,fq:1})}
  else if(k==='death'){thump(60,.5,.3);nz(.5,.4,'lowpass',380,.8);tone(240,.9,'triangle',.05,.15,90)}
  else if(k==='ratchet'){tone(2500*rr(.1),.012,'square',.008);nz(.012,.05,'highpass',3000,.7)}
@@ -1464,12 +1466,35 @@ function winchGeom(){const w=st&&st.up.winch?winchPose():null;if(!w){winchN=0;re
  winchN=out.length/11;if(!winchN)return;if(!winchBuf)winchBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,winchBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.DYNAMIC_DRAW)}
 function drawWinch(){if(!gl||!st)return;winchGeom();if(!winchN)return;gl.bindBuffer(gl.ARRAY_BUFFER,winchBuf);ptr11();gl.drawArrays(gl.TRIANGLES,0,winchN)}
 // ---------- Fallschaden: wer zu tief fällt, verletzt sich; bei 0 Leben wacht man oben auf, der Rucksack ist verloren
-let hp=100,hurtT=9;
+let hp=100,hurtT=9,pvpAim=null,hitCD=0,prot=0;
+function hurtFx(dmg){const f=$('hurt');f.style.transition='none';f.style.opacity=Math.min(1,.35+dmg/60);requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=0})}
 function fallHurt(v){const j=lv('boots').j,safe=Math.max(3.6,j+1.2),h=v*v/(2*G);if(h<=safe)return;const dmg=(h-safe)*14;hp-=dmg;hurtT=0;
- const f=$('hurt');f.style.transition='none';f.style.opacity=Math.min(1,.35+dmg/60);requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=0});
+ hurtFx(dmg);
  sfx('hurt',Math.min(1,dmg/45));if(hp<=0){die();return}if(dmg>=20)toast(hp<35?'Autsch! Noch so ein Sturz, und du bist erledigt.':'Autsch! Das war tief.','small');updHp()}
-function die(){hp=100;hurtT=9;ride=null;const n=invCount();st.inv={};busy=true;mouseDown=false;$('fade').classList.add('on');sfx('death');
- setTimeout(()=>{spawn();P.z=15.5;P.camY=P.y;$('fade').classList.remove('on');busy=false;toast(n?`Du bist abgestürzt! Dein Rucksack mit ${n} ${n===1?'Fund':'Funden'} ist verloren.`:'Du bist abgestürzt und oben wieder aufgewacht.','big');updHud();updHp();save()},1100)}
+function die(by){hp=100;hurtT=9;ride=null;const n=invCount();st.inv={};busy=true;mouseDown=false;$('fade').classList.add('on');sfx('death');
+ const fu=n?` Dein Rucksack mit ${n} ${n===1?'Fund':'Funden'} ist verloren.`:'';
+ setTimeout(()=>{spawn();P.z=15.5;P.camY=P.y;$('fade').classList.remove('on');busy=false;prot=3;toast(by?`${by} hat dich umgehauen!${fu||' Du bist oben wieder aufgewacht.'}`:n?`Du bist abgestürzt!${fu}`:'Du bist abgestürzt und oben wieder aufgewacht.','big');updHud();updHp();save()},1100)}
+// ---- Mehrspieler: Mitspieler mit Linksklick hauen
+const PVP_R=3.3;
+function myId(){return MP.role==='host'?'H':MP.me}
+function nameOf(i){return i===myId()?MP.name:(MP.pl[i]||{}).name||'Jemand'}
+function pvpDmg(){return 15+5*(st.up.tool|0)}
+function aimPlayer(e,d,lim){if(!MP.on)return null;let best=null,bt=Math.min(lim,PVP_R);const R=.42,a=d[0]*d[0]+d[2]*d[2];
+ for(const i in MP.pl){const p=MP.pl[i],ox=e[0]-p.x,oz=e[2]-p.z,b=2*(ox*d[0]+oz*d[2]),c=ox*ox+oz*oz-R*R;
+  if(a>1e-6){const D=b*b-4*a*c;if(D>=0){const q=Math.sqrt(D);for(const t of[(-b-q)/(2*a),(-b+q)/(2*a)]){if(t<0||t>=bt)continue;const y=e[1]+d[1]*t;if(y>=p.y&&y<=p.y+1.9){bt=t;best=i;break}}}}
+  if(Math.abs(d[1])>1e-6){const t=(p.y+1.9-e[1])/d[1];if(t>0&&t<bt){const x=e[0]+d[0]*t-p.x,z=e[2]+d[2]*t-p.z;if(x*x+z*z<=R*R){bt=t;best=i}}}}
+ return best?{id:best,t:bt}:null}
+function pvpHit(id){const p=MP.pl[id];if(!p)return;const dx=p.x-P.x,dz=p.z-P.z,l=Math.hypot(dx,dz)||1;
+ p.hitT=.3;sfx('whack');clumps([p.x,p.y+1.25,p.z],[1,.86,.35],7,2);
+ const m={t:'hit',i:myId(),to:id,dmg:pvpDmg(),kx:+(dx/l).toFixed(2),kz:+(dz/l).toFixed(2)};
+ if(MP.role==='host')NET.toGuest(null,m);else NET.toHost(m)}
+function pvpRecv(d){if(d.to===myId()){pvpTake(d);return}const p=MP.pl[d.to];if(p)p.hitT=.3}
+function pvpTake(d){if(prot>0||busy||menu==='end')return;const dmg=clamp(+d.dmg||15,1,60),who=nameOf(d.i);
+ hp-=dmg;hurtT=0;hurtFx(dmg);sfx('hurt',Math.min(1,dmg/40));
+ if(!ride){P.vx+=(+d.kx||0)*5;P.vz+=(+d.kz||0)*5;if(P.onG){P.vy=Math.max(P.vy,3.4);P.onG=false}}
+ if(hp<=0){const m={t:'ko',i:myId(),by:d.i};if(MP.role==='host')NET.toGuest(null,m);else NET.toHost(m);die(who);return}
+ if(hp<35)toast(`${who} haut dich! Pass auf, gleich bist du erledigt.`,'small');updHp()}
+function pvpKo(d){const me=myId();if(d.i===me)return;if(d.by===me){sfx('buy');toast(`Du hast ${nameOf(d.i)} umgehauen!`,'big',3500)}else toast(`${nameOf(d.i)} wurde von ${nameOf(d.by)} umgehauen!`,'',3500)}
 function hpTick(dt){hurtT+=dt;if(hurtT>4&&hp<100){hp=Math.min(100,hp+7*dt);updHp()}}
 function updHp(){const b=$('hpbox');b.hidden=hp>=99.5;$('hpbar').style.width=Math.max(0,hp)+'%';$('hpbar').style.background=hp<35?'#ff3b2f':'#e8574a'}
 
@@ -1632,7 +1657,10 @@ function mpMsg(from,d){
   if(d.t==='m'||d.t==='sell'){const v=+d.v||0;st.money+=v;if(v>0)st.earned+=v;MP.dirty=true;if(d.t==='sell')mpSay(`${(MP.pl[from]||{}).name||'Jemand'} hat für ${fmt(v)} verkauft.`);return}
   if(d.t==='buy'){if(!mpBuy(d.k,(MP.pl[from]||{}).name||'Jemand'))NET.toGuest(from,{t:'say',s:'Dafür reicht das Geld nicht.'});return}
   if(d.t==='heart'){if(!st.heart){st.heart=true;MP.dirty=true;mpSay(`${(MP.pl[from]||{}).name||'Jemand'} hat den Herzkristall gefunden!`)}return}
+  if(d.t==='hit'||d.t==='ko'){d.i=from;NET.toGuest(null,d,from)}
  }
+ if(d.t==='hit'){pvpRecv(d);return}
+ if(d.t==='ko'){pvpKo(d);return}
  if(d.t==='init'&&MP.role==='guest'){mpInit(d);return}
  if(d.t==='join'){if(d.i!==MP.me&&!MP.pl[d.i]){mpNewPlayer(d.i,d.name,d.k,28.5,S+1,13.5);sfx('join');toast(`${d.name} spielt jetzt mit!`);mpHud()}return}
  if(d.t==='left'){mpLeave(d.i);return}
@@ -1643,13 +1671,13 @@ function mpMsg(from,d){
  if(d.t==='say'){toast(d.s,'',3500)}}
 NET.handlers({msg:mpMsg,leave:i=>{mpLeave(i);NET.toGuest(null,{t:'left',i})},lost:()=>{toast('Die Verbindung zum Gastgeber ist weg. Das Spiel startet neu.','big',5000);MP.on=false;setTimeout(()=>location.reload(),3500)}});
 function mpUpdate(dt){if(!MP.on)return;
- MP.sendT-=dt;if(MP.sendT<=0&&started){MP.sendT=.1;mpSend({t:'p',i:MP.role==='host'?'H':undefined,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yw:+P.yaw.toFixed(2),dg:mouseDown&&tgt?1:0,n:MP.name,k:MP.k})}
+ MP.sendT-=dt;if(MP.sendT<=0&&started){MP.sendT=.1;mpSend({t:'p',i:MP.role==='host'?'H':undefined,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yw:+P.yaw.toFixed(2),dg:mouseDown&&(tgt||pvpAim)?1:0,n:MP.name,k:MP.k})}
  if(MP.role==='host'){MP.wT-=dt;if(MP.wT<=0||MP.dirty){MP.wT=.5;MP.dirty=false;NET.toGuest(null,{t:'w',money:st.money,earned:st.earned,up:st.up,heart:st.heart})}}
- const k=Math.min(1,dt*10);for(const i in MP.pl){const p=MP.pl[i],ox=p.x,oz=p.z;p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let dy=p.tyaw-p.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yaw+=dy*k;
+ const k=Math.min(1,dt*10);for(const i in MP.pl){const p=MP.pl[i],ox=p.x,oz=p.z;if(p.hitT>0)p.hitT-=dt;p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let dy=p.tyaw-p.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yaw+=dy*k;
   const sp=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,1e-4);p.mv+=((sp>.5?1:0)-p.mv)*Math.min(1,dt*8);p.ph+=dt*(4+sp*1.6);
   const md=Math.hypot(p.x-ox,p.z-oz);if(md<1){p.sd=(p.sd||0)+md;if(p.sd>1.7){p.sd=0;const d=Math.hypot(p.x-P.x,p.y-P.y,p.z-P.z);if(d<16&&Math.abs(p.y-p.ty)<.3)sfx('step',{k:surfAt(p.x,p.y,p.z),v:.75*(1-d/16),pan:panTo(p.x,p.z)})}}}}
 function ico(out,c,rad,col,sy=1){const vs=ICO_V.map(v=>[c[0]+v[0]*rad,c[1]+v[1]*rad*sy,c[2]+v[2]*rad]);for(const f of ICO_F)tri(out,vs[f[0]],vs[f[1]],vs[f[2]],col,0,.05,c)}
-function avatarGeom(out,p){const cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),L=(lx,ly,lz)=>[p.x+lx*cy+lz*sy,p.y+ly,p.z-lx*sy+lz*cy],Rd=(dx,dy,dz)=>[dx*cy+dz*sy,dy,-dx*sy+dz*cy],y=p.yaw,c=p.col,sw=Math.sin(p.ph)*p.mv,dg=p.dig?.5+.5*Math.sin(TM*14):0;
+function avatarGeom(out,p){const cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),L=(lx,ly,lz)=>[p.x+lx*cy+lz*sy,p.y+ly,p.z-lx*sy+lz*cy],Rd=(dx,dy,dz)=>[dx*cy+dz*sy,dy,-dx*sy+dz*cy],y=p.yaw,c=p.hitT>0?p.col.map((v,j)=>v+([1,.16,.1][j]-v)*Math.min(.8,p.hitT*2.7)):p.col,sw=Math.sin(p.ph)*p.mv,dg=p.dig?.5+.5*Math.sin(TM*14):0;
  const ov=shade(c,.72),skin=[.95,.78,.62],dk=[.2,.19,.22],boot=[.32,.21,.12],hat=[.98,.78,.15];
  for(const s of[-1,1]){const d=Rd(0,-1,s*sw*.55),h=L(s*.11,.74,0),f=[h[0]+d[0]*.62,h[1]+d[1]*.62,h[2]+d[2]*.62];cyl(out,h,d,.62,.09,7,ov,0,.05);cube(out,[f[0]+Rd(0,0,.05)[0],p.y+.06,f[2]+Rd(0,0,.05)[2]],[.18,.12,.3],y,boot,0,.05)}
  cyl(out,L(0,.7,0),[0,1,0],.64,.25,9,c,0,.1,.21);cyl(out,L(0,.72,0),[0,1,0],.07,.26,9,dk,0,.1);
@@ -1718,8 +1746,12 @@ function update(dt){
   {const d=P.y-(P.camY===undefined?P.y:P.camY);if(!P.onG||Math.abs(d)>.75||P.camY===undefined)P.camY=P.y;else P.camY+=d*Math.min(1,dt*11)}
   const cp=Math.cos(P.pitch);camDir=[Math.sin(P.yaw)*cp,Math.sin(P.pitch),Math.cos(P.yaw)*cp];
   tgt=target([P.x,P.y+1.6,P.z],camDir);
-  if(!ride)digUpdate(dt);tutUpdate(dt);
-  const aim=$('aim');if(tgt&&tgt.ore){const T_=ORE[tgt.ore.id],tx=T_.v?`${T_.n} · ${fmt(T_.v)}`:T_.n;if(aim.textContent!==tx)aim.textContent=tx;aim.hidden=false}else aim.hidden=true;
+  if(hitCD>0)hitCD-=dt;if(prot>0)prot-=dt;
+  pvpAim=MP.on&&!ride&&!busy?aimPlayer([P.x,P.y+1.6,P.z],camDir,tgt&&tgt.t!=null?tgt.t:PVP_R):null;
+  if(pvpAim){digAct=false;dg.p=0;if(mouseDown&&hitCD<=0&&!menu){hitCD=.5;pvpHit(pvpAim.id)}}
+  $('cross').classList.toggle('pvp',!!pvpAim);
+  if(!ride&&!pvpAim)digUpdate(dt);tutUpdate(dt);
+  const aim=$('aim');if(pvpAim){const tx=`${nameOf(pvpAim.id)} · Linksklick: hauen`;if(aim.textContent!==tx)aim.textContent=tx;aim.hidden=false}else if(tgt&&tgt.ore){const T_=ORE[tgt.ore.id],tx=T_.v?`${T_.n} · ${fmt(T_.v)}`:T_.n;if(aim.textContent!==tx)aim.textContent=tx;aim.hidden=false}else aim.hidden=true;
   let pr=atShed()?'<kbd>E</kbd> Upgrades öffnen':atTruck()&&!truckHere()?'Der Laster ist unterwegs …':atTruck()?`<kbd>E</kbd> Funde verkaufen${invCount()+storeCount()?` (${fmt(invValue()+storeValue())})`:''}`:'';
   if(ride)pr='<kbd>Leertaste</kbd> loslassen';else if(!pr&&st.up.winch){if(st.wp&&depthNow()>=1&&nearRope()){const B=bucketLv();pr='<kbd>R</kbd> hochziehen lassen'+(B.c?(bkWith()?` · <kbd>E</kbd> Eimer hochschicken (${bkWith()} dabei)`:' · keine Eimer dabei'):'')}else if(st.wp&&depthNow()<1&&nearWinch())pr=(st.bkTop?`<kbd>E</kbd> ${st.bkTop} leere${st.bkTop===1?'n Eimer':' Eimer'} mitnehmen · `:'')+(ropeLen()>=3?'<kbd>R</kbd> runterlassen':'Grab direkt unter dem Seil gerade nach unten');else if(!st.wp&&depthNow()<1&&inPlot(P.x,P.z))pr='<kbd>R</kbd> Seilwinde hier aufstellen'}
   $('prompt').hidden=!pr;if(pr&&$('prompt').innerHTML!==pr)$('prompt').innerHTML=pr;

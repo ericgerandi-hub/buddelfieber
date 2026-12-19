@@ -6,6 +6,7 @@ Ein 3D-Grabungsspiel im Browser. Du hast für einen Euro einen Acker ersteigert 
 
 - Grafik in vier Stufen: „Hoch“ und „Ultra“ nutzen die Grafikkarte (WebGL2: HDR-Licht, Sonnenschatten, Gras im Wind, Himmel mit Wolken, Bloom, SSAO, Sonnenstrahlen); „Niedrig“ und „Mittel“ laufen auch ohne Grafikkarte
 - Große Grabfläche: unter dem Acker jede Tiefe, unter der ganzen Wiese ab 4 m Tiefe (ca. 50 × 50 m), mit eigenen Erzen, Kisten und Steinen
+- Mehrspieler: Mitspieler mit Linksklick hauen (Schaden je nach Grabwerkzeug, wer umgehauen wird, wacht oben auf und verliert seinen Rucksack)
 - Asphaltstraße vom Laster zum Hügel mit Tunnel (Steinportal, Lampen); der Laster fährt hinein und kommt rückwärts wieder heraus
 - Aufträge am Laster: eine Kreidetafel zeigt, welche Funde gebraucht werden; wer sie abgibt, bekommt einen Bonus, der Laster fährt weg und kommt mit einem neuen Auftrag zurück
 - Seilwinde: oben aufstellen (R), das Seil hängt senkrecht nach unten und wird länger, wenn du darunter tiefer gräbst; R an der Winde = runterlassen, R unten am Seil = hochziehen. Upgrade „Eimer“ (2–5 Stück): unten E, die Funde fahren hoch in die Eimerkiste

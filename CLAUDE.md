@@ -57,3 +57,11 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - `applyRoad()` erzwingt Graben und Tunnel-Hohlraum (z≥53) in den Voxeln, auch nach `unpackDens` (alte Spielstände).
 - Tunnel: Portal + Röhre bis z=RZT+75 mit Lampen in der Szene. Ferne Landschaft wird in der Box `TB` fein unterteilt (`farTri`): im Gitter unter dem Gelände, außen über dem Tunnel gewölbt, im Tunnelmund ausgespart (`hole`).
 - Laster fährt eben (y=0) bis s=90 in den Tunnel, kommt nach 14 s rückwärts zurück.
+
+## Mitspieler hauen (seit Version 3.0)
+- `aimPlayer()` prüft jeden Frame, ob das Fadenkreuz einen Mitspieler (Zylinder r=0,42, Höhe 1,9) innerhalb `PVP_R=3.3` m trifft, bevor Erde oder ein Fund getroffen wird. Dann wird nicht gegraben, das Fadenkreuz wird rot (`#cross.pvp`) und das Ziel-Schild zeigt „Name · Linksklick: hauen“.
+- Linksklick oder Halten: alle 0,5 s ein Treffer (`pvpHit`), Schaden `pvpDmg()` = 15 + 5 × Werkzeugstufe (Spaten 15 … Plasmabohrer 35), mit Rückstoß.
+- Nachricht `{t:'hit',i,to,dmg,kx,kz}`: Gast schickt an den Host, der Host leitet an alle anderen weiter. Wer `to` ist, nimmt den Schaden (`pvpTake`), alle anderen lassen die Figur rot aufblitzen (`p.hitT`).
+- Bei 0 Leben: `die(name)` (Rucksack weg, oben aufwachen, 3 s Schutz `prot`) und Nachricht `{t:'ko',i,by}` an alle (`pvpKo`: „Du hast X umgehauen!“ bzw. „X wurde von Y umgehauen!“).
+- Test: `test/t55.py` (drei Spieler über BroadcastChannel).
+
