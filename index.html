@@ -97,7 +97,7 @@ kbd{font:800 14px Nunito,system-ui,sans-serif;background:#3a2616;border-bottom:3
       <li><kbd>U</kbd> Upgrades kaufen</li><li><kbd>F</kbd> Vollbild an/aus</li>
       <li><kbd>T</kbd> Tutorial überspringen</li><li><kbd>P</kbd> Pause</li>
     </ul>
-    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.6</span></p>
+    <p class="note" id="note">Vollbild schaltest du jederzeit mit <b>F</b> an und aus. Mit Grafikkarte läuft die Grafik „Ultra“ mit Schatten, Gras im Wind und Lichteffekten. Ohne Grafikkarte stell im Pausenmenü (P) „Niedrig“ oder „Mittel“ ein. Dein Spielstand wird in diesem Browser gespeichert. <span style="opacity:.7">made by Eric und Luca · Version 3.7</span></p>
   </div>
 </section>
 
@@ -154,7 +154,15 @@ body.cinema #hud{display:none}
 @keyframes tout{to{opacity:0}}
 #clickhint{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-weight:800}
 #mpbox{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-weight:800;font-size:14px;color:var(--gold)}
-#tags{position:absolute;inset:0;overflow:hidden}.tag{position:absolute;left:0;top:0;font-weight:800;font-size:14px;padding:2px 9px;border-radius:8px;background:rgba(22,13,6,.72);color:var(--ink);white-space:nowrap}
+#tags{position:absolute;inset:0;overflow:hidden}
+.tag .emo{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font-size:38px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:emoPop 2.8s ease-out forwards;pointer-events:none}
+@keyframes emoPop{0%{transform:translateX(-50%) scale(.2);opacity:0}10%{transform:translateX(-50%) scale(1.25);opacity:1}18%{transform:translateX(-50%) scale(1)}85%{opacity:1;transform:translateX(-50%) translateY(-6px)}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
+#myEmo{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;text-align:center;font:800 18px Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 4px #000;opacity:0}
+#myEmo b{display:block;font-size:64px;line-height:1.05}#myEmo.on{animation:myEmo 1.6s ease-out forwards}
+@keyframes myEmo{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}22%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+#emoBar{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:4;display:flex;gap:6px;pointer-events:none}#emoBar[hidden]{display:none}
+#emoBar span{background:rgba(22,13,6,.82);border:2px solid var(--edge);border-radius:10px;padding:4px 8px;text-align:center;font:800 12px Nunito,system-ui,sans-serif;color:var(--ink);min-width:64px}
+#emoBar span b{display:block;font-size:26px;line-height:1.1}#emoBar span i{font-style:normal;color:var(--gold)}.tag{position:absolute;left:0;top:0;font-weight:800;font-size:14px;padding:2px 9px;border-radius:8px;background:rgba(22,13,6,.72);color:var(--ink);white-space:nowrap}
 #tut{position:absolute;left:14px;top:104px;width:min(330px,42vw);border-color:rgba(246,196,69,.6);padding:12px 16px}
 #tut .tn{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#b59d7f}
 #tut h3{margin:4px 0 4px;font-size:24px;color:var(--gold)}
@@ -241,6 +249,7 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
       <li>Gefahren: Flackert deine Lampe, ist Gas in der Nähe. Triffst du eine Wasserader, läuft der Gang voll. Mit <kbd>Leertaste</kbd> schwimmst du nach oben</li>
       <li><kbd>H</kbd> Hilfe rufen holt dich nach oben, falls du feststeckst</li>
             <li><kbd>F</kbd> Vollbild an und aus. Das Spiel merkt sich, wie du es eingestellt hast</li>
+      <li><kbd>1</kbd> bis <kbd>8</kbd> Emotes: Winken, Daumen hoch, Jubeln, Tanzen, Lachen, Wütend, Schau mal, Hilfe. Im Mehrspieler sehen die anderen deine Figur und ein Emoji über deinem Kopf. <kbd>G</kbd> blendet die Emote-Leiste ein und aus</li>
       <li><kbd>M</kbd> im Mehrspieler: sehen, wer mitspielt. Der Gastgeber kann dort Spieler rauswerfen</li>
       <li><kbd>P</kbd> Pause auf und zu. Dann ist die Maus frei, z. B. um den Tab zu schließen</li>
       <li>Kein Maus-Fangen möglich? Rechte Maustaste halten oder Pfeiltasten zum Umsehen</li>
@@ -283,7 +292,7 @@ input[type=range]{width:200px;accent-color:var(--gold);height:44px}
 
 <style>#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:4}#fade.on{opacity:1}
 #err{margin-top:14px;color:#ff9a7a;font-weight:800}</style>
-<div id="fade"></div><div id="hurt"></div><div id="gasfx"></div><div id="waterfx"></div>
+<div id="fade"></div><div id="hurt"></div><div id="myEmo"></div><div id="emoBar" hidden></div><div id="gasfx"></div><div id="waterfx"></div>
 <div id="cine" hidden><div id="cvig"></div><i class="bar t"></i><i class="bar b"></i><div id="sub"><b id="subWho"></b><span id="subTxt"></span></div><button id="cskip">Leertaste: überspringen</button></div>
 <section id="diary" class="ov dim" hidden>
   <div class="panel dpanel">
@@ -1291,6 +1300,7 @@ function sfx(k,v){if(!AU)return;
  else if(k==='engine'){const q=v==null?1:v;tone(48,1.8,'sawtooth',.07*q,0,72,{ft:'lowpass',ff:320,fq:1});tone(96,1.4,'square',.025*q,.05,140,{ft:'lowpass',ff:500,fq:1});nz(1.2,.2*q,'lowpass',260,.8,0,0,{buf:AU.brown})}
  else if(k==='beep'){tone(1050,.24,'square',.035*(v==null?1:v),0,0,{ft:'lowpass',ff:2400,fq:1})}
  else if(k==='honk'){const q=v==null?1:v;for(const t of[0,.42]){tone(330,.32,'sawtooth',.05*q,t,0,{ft:'lowpass',ff:1300,fq:1});tone(415,.32,'sawtooth',.04*q,t,0,{ft:'lowpass',ff:1300,fq:1})}}
+ else if(k==='emote'){const q=v==null?1:v;tone(740,.09,'sine',.05*q);tone(1110,.14,'sine',.045*q,.07);tone(1480,.12,'triangle',.02*q,.13)}
  else if(k==='page'){nz(.28,.14,'bandpass',3200,.8,0,1400);tone(880,.22,'sine',.03,.06);tone(1320,.34,'sine',.025,.14)}
  else if(k==='hiss'){nz(2,.2,'highpass',3800,.7,0,2400)}
  else if(k==='cough'){nz(.12,.35,'bandpass',760,1.3);nz(.16,.3,'bandpass',620,1.3,.24);thump(120,.08,.08);thump(110,.08,.07,.24)}
@@ -1347,7 +1357,7 @@ function updHud(){
  const n=invCount(),cap=lv('pack').cap;$('packn').textContent=`${n}/${cap}`;const bar=$('packbar').firstChild;bar.style.width=Math.min(100,n/cap*100)+'%';bar.style.background=n>=cap?'#e8574a':'';
  $('packl').innerHTML=(ORE_IDS.filter(id=>st.inv[id]).map(id=>`<div><s style="background:${ORE[id].hex}"></s>${ORE[id].n}<b>${st.inv[id]}</b></div>`).join('')||'<div style="color:#b59d7f">leer</div>')
   +'';$('ordl').innerHTML=st.order||!truckHere()?orderHud():'';$('packl').innerHTML+=''+(st.up.bucket?`<div style="color:#b59d7f">Eimer<b>${bkWith()} dabei${bkUp()?' · '+bkUp()+' oben':''}</b></div>`:'');
- $('bot').innerHTML=`<b style="color:var(--gold)">${lv('tool').n}</b> · Linksklick halten: graben · U: Upgrades · E: verkaufen${st.up.winch?' · R: Seilwinde':''}${st.up.bucket?' · E unten: Eimer':''}${st.up.radar?' · Q: Radar'+(radarCD>0?` (${Math.ceil(radarCD)})`:''):''} · H: Hilfe · F: Vollbild · P: Pause${sprint?' · <b style="color:var(--grass)">Sprint an</b>':''}`}
+ $('bot').innerHTML=`<b style="color:var(--gold)">${lv('tool').n}</b> · Linksklick halten: graben · U: Upgrades · E: verkaufen${st.up.winch?' · R: Seilwinde':''}${st.up.bucket?' · E unten: Eimer':''}${st.up.radar?' · Q: Radar'+(radarCD>0?` (${Math.ceil(radarCD)})`:''):''} · 1–8: Emotes · H: Hilfe · F: Vollbild · P: Pause${sprint?' · <b style="color:var(--grass)">Sprint an</b>':''}`}
 function near(x,z,r){return Math.hypot(P.x-x,P.z-z)<r&&Math.abs(P.y-(S+1))<2.5}
 const atShed=()=>near(43.5,27.5,4.3),atTruck=()=>near(11.5,26.5,5.2);
 function setMenu(m){if(m&&!menu)sfx('open');else if(!m&&menu&&menu!=='end')sfx('close');menu=m;for(const id of['shop','pause','end','mpm','diary'])$(id).hidden=m!==id;if(m){mouseDown=false;for(const k in K)K[k]=false;if(locked)try{document.exitPointerLock()}catch(e){}}}
@@ -1773,6 +1783,7 @@ addEventListener('keydown',e=>{
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
  K[e.code]=true;if(e.repeat)return;
  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){sprint=!sprint;sfx('sprint',sprint);toast(sprint?'Sprint an':'Sprint aus','small',1200);hudT=0}
+ if(/^Digit[1-8]$/.test(e.code)){emote(+e.code.slice(5)-1);return}if(e.code==='KeyG'){emoBar();return}
  if(e.code==='KeyE')interact();else if(e.code==='KeyT')tutSkip();else if(e.code==='KeyU')openShop();else if(e.code==='KeyF')toggleFS();else if(e.code==='KeyR')winch();else if(e.code==='KeyQ')radar();else if(e.code==='KeyH')help();else if(e.code==='KeyM'&&MP.on){mpOpen();mpFromKey=true}else if(e.code==='Escape'||e.code==='KeyP')openPause()});
 addEventListener('keyup',e=>{K[e.code]=false});
 
@@ -1861,7 +1872,7 @@ function mpMsg(from,d){
   if(d.t==='hi'){if(MP.pl[from])return;const k=1+(Object.keys(MP.pl).length%3);mpNewPlayer(from,String(d.name||'Buddler').slice(0,14),k,28.5,S+1,13.5);
    const dz=packDens();unpackDens(dz);NET.toGuest(from,{t:'init',cr:CR,seed:st.seed,dz,got:st.got,money:st.money,earned:st.earned,up:st.up,heart:st.heart,you:from,col:k,hn:MP.name,pl:mpRoster()});
    NET.toGuest(null,{t:'join',i:from,name:MP.pl[from].name,k},from);toast(`${MP.pl[from].name} spielt jetzt mit!`,'big');mpHud();return}
-  if(d.t==='p'||d.t==='c'||d.t==='g'||d.t==='bk'){d.i=from;NET.toGuest(null,d,from)}
+  if(d.t==='p'||d.t==='c'||d.t==='g'||d.t==='bk'||d.t==='emo'){d.i=from;NET.toGuest(null,d,from)}
   if(d.t==='cr+'){crAdd(String(d.k),crClean(d.items));return}
   if(d.t==='cr-'){const got=crTake(String(d.k),clamp(Math.floor(+d.max||0),0,500));NET.toGuest(from,{t:'crg',items:got});return}
   if(d.t==='m'||d.t==='sell'){const v=+d.v||0;st.money+=v;if(v>0)st.earned+=v;MP.dirty=true;if(d.t==='sell')mpSay(`${(MP.pl[from]||{}).name||'Jemand'} hat für ${fmt(v)} verkauft.`);return}
@@ -1870,6 +1881,7 @@ function mpMsg(from,d){
   if(d.t==='hit'||d.t==='ko'){d.i=from;NET.toGuest(null,d,from)}
  }
  if(d.t==='hit'){pvpRecv(d);return}
+ if(d.t==='emo'){emoGot(d.i||from,d.e);return}
  if(d.t==='ko'){pvpKo(d);return}
  if(d.t==='init'&&MP.role==='guest'){mpInit(d);return}
  if(d.t==='join'){if(d.i!==MP.me&&!MP.pl[d.i]){mpNewPlayer(d.i,d.name,d.k,28.5,S+1,13.5);sfx('join');toast(`${d.name} spielt jetzt mit!`);mpHud()}return}
@@ -1887,18 +1899,39 @@ NET.handlers({msg:mpMsg,leave:i=>{mpLeave(i);NET.toGuest(null,{t:'left',i})},los
 function mpUpdate(dt){if(!MP.on)return;
  MP.sendT-=dt;MP.wpT=(MP.wpT==null?0:MP.wpT)-dt;if(MP.sendT<=0&&started){MP.sendT=.1;const wpx=MP.wpT<=0?(MP.wpT=1,wpPack()):undefined;mpSend({t:'p',w:wpx,bk:wpx!==undefined?bkPack():undefined,i:MP.role==='host'?'H':undefined,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yw:+P.yaw.toFixed(2),dg:mouseDown&&(tgt||pvpAim)?1:0,n:MP.name,k:MP.k})}
  if(MP.role==='host'){MP.wT-=dt;if(MP.wT<=0||MP.dirty){MP.wT=.5;MP.dirty=false;NET.toGuest(null,{t:'w',money:st.money,earned:st.earned,up:st.up,heart:st.heart})}}
- const k=Math.min(1,dt*10);for(const i in MP.pl){const p=MP.pl[i],ox=p.x,oz=p.z;if(p.hitT>0)p.hitT-=dt;p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let dy=p.tyaw-p.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yaw+=dy*k;
+ const k=Math.min(1,dt*10);for(const i in MP.pl){const p=MP.pl[i],ox=p.x,oz=p.z;if(p.hitT>0)p.hitT-=dt;if(p.emoT!=null&&p.emoT<EMO_DUR)p.emoT+=dt;p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let dy=p.tyaw-p.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yaw+=dy*k;
   const sp=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,1e-4);p.mv+=((sp>.5?1:0)-p.mv)*Math.min(1,dt*8);p.ph+=dt*(4+sp*1.6);
   const md=Math.hypot(p.x-ox,p.z-oz);if(md<1){p.sd=(p.sd||0)+md;if(p.sd>1.7){p.sd=0;const d=Math.hypot(p.x-P.x,p.y-P.y,p.z-P.z);if(d<16&&Math.abs(p.y-p.ty)<.3)sfx('step',{k:surfAt(p.x,p.y,p.z),v:.75*(1-d/16),pan:panTo(p.x,p.z)})}}}}
 function ico(out,c,rad,col,sy=1){const vs=ICO_V.map(v=>[c[0]+v[0]*rad,c[1]+v[1]*rad*sy,c[2]+v[2]*rad]);for(const f of ICO_F)tri(out,vs[f[0]],vs[f[1]],vs[f[2]],col,0,.05,c)}
-function avatarGeom(out,p){const cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),L=(lx,ly,lz)=>[p.x+lx*cy+lz*sy,p.y+ly,p.z-lx*sy+lz*cy],Rd=(dx,dy,dz)=>[dx*cy+dz*sy,dy,-dx*sy+dz*cy],y=p.yaw,c=p.hitT>0?p.col.map((v,j)=>v+([1,.16,.1][j]-v)*Math.min(.8,p.hitT*2.7)):p.col,sw=Math.sin(p.ph)*p.mv,dg=p.dig?.5+.5*Math.sin(TM*14):0;
+// ---- Emotes (Tasten 1–8)
+const EMO=[{n:'Winken',e:'👋'},{n:'Daumen hoch',e:'👍'},{n:'Jubeln',e:'🎉'},{n:'Tanzen',e:'🕺'},{n:'Lachen',e:'😂'},{n:'Wütend',e:'😡'},{n:'Schau mal!',e:'💎'},{n:'Hilfe!',e:'🆘'}],EMO_DUR=2.8;
+let emoCD=0;
+const nv=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]};
+function emoPose(p){const r={yo:0,yw:0,la:null,ra:null,ns:false};if(p.emo==null||!(p.emoT<EMO_DUR))return r;const t=p.emoT,f=Math.min(1,t/.2)*Math.min(1,(EMO_DUR-t)/.25);
+ switch(p.emo){
+  case 0:r.ra=nv(.45+.35*Math.sin(t*11),1,.15);r.ns=true;break;
+  case 1:r.ra=nv(.05,.4,1);r.ns=true;break;
+  case 2:r.yo=Math.abs(Math.sin(t*6.5))*.38;r.la=nv(-.4,1,.1+.15*Math.sin(t*13));r.ra=nv(.4,1,.1+.15*Math.sin(t*13+1));r.ns=true;break;
+  case 3:r.yw=Math.sin(t*5)*.7;r.yo=Math.abs(Math.sin(t*10))*.09;r.la=nv(-.7+.6*Math.sin(t*10),.25+.5*Math.sin(t*5),.5);r.ra=nv(.7+.6*Math.sin(t*10),.25-.5*Math.sin(t*5),.5);r.ns=true;break;
+  case 4:r.yo=Math.abs(Math.sin(t*17))*.05;r.la=nv(.55,-.45,.6);r.ra=nv(-.55,-.45,.6);r.ns=true;break;
+  case 5:r.yo=Math.abs(Math.sin(t*9))*.07;r.la=nv(-.2,.55+.35*Math.sin(t*15),.7);r.ra=nv(.2,.55+.35*Math.sin(t*15+1.3),.7);r.ns=true;break;
+  case 6:r.ra=nv(0,-.5,1);break;
+  case 7:r.yo=Math.abs(Math.sin(t*8))*.06;r.la=nv(-.35+.45*Math.sin(t*9),1,0);r.ra=nv(.35-.45*Math.sin(t*9),1,0);r.ns=true;break}
+ r.yo*=f;r.yw*=f;return r}
+function emoTag(p,k){if(!p||!p.el)return;let b=p.el.querySelector('.emo');if(b)b.remove();b=document.createElement('span');b.className='emo';b.textContent=EMO[k].e;p.el.appendChild(b);clearTimeout(p.emoTO);p.emoTO=setTimeout(()=>{if(b.isConnected)b.remove()},EMO_DUR*1000)}
+function emote(k){if(!playing||menu||busy||cine||!EMO[k])return;if(emoCD>0)return;emoCD=1.1;
+ const m=$('myEmo');m.innerHTML=`<b>${EMO[k].e}</b>${EMO[k].n}`;m.classList.remove('on');void m.offsetWidth;m.classList.add('on');sfx('emote');
+ if(MP.on)mpSend({t:'emo',i:myId(),e:k})}
+function emoGot(id,k){const p=MP.pl[id];k=k|0;if(!p||!EMO[k])return;p.emo=k;p.emoT=0;emoTag(p,k);const d=Math.hypot(p.x-P.x,p.y-P.y,p.z-P.z);if(d<40)sfx('emote',Math.max(.2,1-d/40))}
+function emoBar(){const b=$('emoBar');if(b.hidden)b.innerHTML=EMO.map((e,i)=>`<span><b>${e.e}</b><i>${i+1}</i> ${e.n}</span>`).join('');b.hidden=!b.hidden}
+function avatarGeom(out,p){const EP=emoPose(p),yw_=p.yaw+EP.yw,cy=Math.cos(yw_),sy=Math.sin(yw_),L=(lx,ly,lz)=>[p.x+lx*cy+lz*sy,p.y+EP.yo+ly,p.z-lx*sy+lz*cy],Rd=(dx,dy,dz)=>[dx*cy+dz*sy,dy,-dx*sy+dz*cy],y=yw_,c=p.hitT>0?p.col.map((v,j)=>v+([1,.16,.1][j]-v)*Math.min(.8,p.hitT*2.7)):p.col,sw=Math.sin(p.ph)*p.mv,dg=p.dig?.5+.5*Math.sin(TM*14):0;
  const ov=shade(c,.72),skin=[.95,.78,.62],dk=[.2,.19,.22],boot=[.32,.21,.12],hat=[.98,.78,.15];
- for(const s of[-1,1]){const d=Rd(0,-1,s*sw*.55),h=L(s*.11,.74,0),f=[h[0]+d[0]*.62,h[1]+d[1]*.62,h[2]+d[2]*.62];cyl(out,h,d,.62,.09,7,ov,0,.05);cube(out,[f[0]+Rd(0,0,.05)[0],p.y+.06,f[2]+Rd(0,0,.05)[2]],[.18,.12,.3],y,boot,0,.05)}
+ for(const s of[-1,1]){const d=Rd(0,-1,s*sw*.55),h=L(s*.11,.74,0),f=[h[0]+d[0]*.62,h[1]+d[1]*.62,h[2]+d[2]*.62];cyl(out,h,d,.62,.09,7,ov,0,.05);cube(out,[f[0]+Rd(0,0,.05)[0],p.y+EP.yo+.06,f[2]+Rd(0,0,.05)[2]],[.18,.12,.3],y,boot,0,.05)}
  cyl(out,L(0,.7,0),[0,1,0],.64,.25,9,c,0,.1,.21);cyl(out,L(0,.72,0),[0,1,0],.07,.26,9,dk,0,.1);
- const la=Rd(.12,-1,-sw*.55),ra=dg?Rd(0,-.35+dg*.4,1):Rd(-.12,-1,sw*.55),sl=L(-.31,1.27,0),sr=L(.31,1.27,0);
+ const la=EP.la?Rd(...EP.la):Rd(.12,-1,-sw*.55),ra=EP.ra?Rd(...EP.ra):dg?Rd(0,-.35+dg*.4,1):Rd(-.12,-1,sw*.55),sl=L(-.31,1.27,0),sr=L(.31,1.27,0);
  cyl(out,sl,la,.55,.075,6,shade(c,.9),0,.1);cyl(out,sr,ra,.55,.075,6,shade(c,.9),0,.1);
  const hl=[sl[0]+la[0]*.58,sl[1]+la[1]*.58,sl[2]+la[2]*.58],hr=[sr[0]+ra[0]*.58,sr[1]+ra[1]*.58,sr[2]+ra[2]*.58];ico(out,hl,.075,skin);ico(out,hr,.075,skin);
- const sd=dg?Rd(0,-.75,.66):Rd(0,-.2,1);cyl(out,[hr[0]-sd[0]*.25,hr[1]-sd[1]*.25,hr[2]-sd[2]*.25],sd,1,.025,5,[.55,.38,.22]);const bl=[hr[0]+sd[0]*.82,hr[1]+sd[1]*.82,hr[2]+sd[2]*.82];cube(out,bl,[.22,.05,.24],y,[.64,.66,.7],0,.8);
+ if(!EP.ns){const sd=EP.ra?Rd(0,-.2,1):dg?Rd(0,-.75,.66):Rd(0,-.2,1);cyl(out,[hr[0]-sd[0]*.25,hr[1]-sd[1]*.25,hr[2]-sd[2]*.25],sd,1,.025,5,[.55,.38,.22]);const bl=[hr[0]+sd[0]*.82,hr[1]+sd[1]*.82,hr[2]+sd[2]*.82];cube(out,bl,[.22,.05,.24],y,[.64,.66,.7],0,.8)}
  ico(out,L(0,1.55,0),.19,skin,1.08);for(const s of[-1,1])cube(out,L(s*.07,1.58,.17),[.045,.05,.02],y,dk,0,0);
  cyl(out,L(0,1.64,0),[0,1,0],.15,.215,10,hat,0,.5,.15);cyl(out,L(0,1.63,0),[0,1,0],.03,.27,10,hat,0,.5);cube(out,L(0,1.72,.2),[.1,.07,.04],y,[1,.95,.7],1,1)}
 function mpRender(M,tags=true){const ids=MP.on?Object.keys(MP.pl):[];const out=[];for(const i of ids)avatarGeom(out,MP.pl[i]);extraGeom(out);if(!out.length)return;
@@ -1938,7 +1971,7 @@ addEventListener('resize',resize);resize();
 // ---------- Schleife
 let stuckT=0,orbit=.9,saveT=0,fpsN=0,fpsT=0,lowT=0,TM=0;
 function update(dt){
- TM+=dt;mpUpdate(dt);
+ TM+=dt;if(emoCD>0)emoCD-=dt;mpUpdate(dt);
  if(cine)cineTick(dt);
  if(playing&&!menu&&!busy&&!cine){
   st.time+=dt;
@@ -2036,7 +2069,7 @@ function render0(){
 }
 let fovK=1.2,last=performance.now();
 function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;update(dt);render();requestAnimationFrame(frame)}
-if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},get CR(){return CR},crCount,eKey,crAdd,mpKick,mpList,wEntries,winchAt,get ropeBot(){return ropeBot},get buckets(){return buckets},sendBucket,takeBuckets,bkWith,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},set hp(v){hp=v},get air(){return air},get cine(){return cine},cineStart,cineSkip,pageFound,openDiary,closeDiary,get GAS(){return GAS},get WAT(){return WAT},get waters(){return waters},get lampK(){return lampK},startFlood,waterLevel,CINE,fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
+if(TEST)window.__bf={get truck(){return truck},newOrder,orderDone,truckHere,get ride(){return ride},emote,emoGot,EMO,get CR(){return CR},crCount,eKey,crAdd,mpKick,mpList,wEntries,winchAt,get ropeBot(){return ropeBot},get buckets(){return buckets},sendBucket,takeBuckets,bkWith,winch,nearRope,placeWinch,ropeLen,get hp(){return hp},set hp(v){hp=v},get air(){return air},get cine(){return cine},cineStart,cineSkip,pageFound,openDiary,closeDiary,get GAS(){return GAS},get WAT(){return WAT},get waters(){return waters},get lampK(){return lampK},startFlood,waterLevel,CINE,fallHurt,nearWinch,winchPose,get winchN(){return winchN},hdNaN,get HD(){return HD},hdLevel,hdApply,opt,sfx,tone,nz,audioTick,audioInit,digLoop,surfAt,get AU(){return AU},set AU(v){AU=v},get stepD(){return stepD},P,K,get st(){return st},get ores(){return ores},dens,mat,I,S,update,render,newGame,startPlay,sell,openShop,closeShop,openPause,interact,radar,winch,help,carve,collect,buildWorld,sD,target,blocked,unstick,get tut(){return tut},tutStart,tutSkip,MP,NET,mpOpen,mpHost,mpJoin,get sprint(){return sprint},set mouse(v){mouseDown=v},get tgt(){return tgt},gl,setMenu,get menu(){return menu},chunks,save,loadSave,unpackDens,packDens};
 else requestAnimationFrame(frame);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});

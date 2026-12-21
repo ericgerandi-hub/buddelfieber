@@ -92,3 +92,11 @@ Der Nutzer spricht Deutsch; alles, was er sieht, auf Deutsch. Er hat inzwischen 
 - Alte Spielstände: `st.store` (Eimerkiste) und `st.bkTop` werden in die Kiste bzw. `st.bkAt` übernommen. Gespeichert wird die eigene Kiste als `st.crate`.
 - Test: `test/t62.py`.
 
+
+
+## Emotes (seit Version 3.7)
+- `EMO` (8 Einträge, Tasten 1–8), `EMO_DUR=2.8` s, Abklingzeit `emoCD` 1,1 s.
+- `emote(k)` zeigt das eigene Pop `#myEmo`, spielt `sfx('emote')` und schickt im Mehrspieler `{t:'emo',i,e}`. Der Gastgeber leitet `emo` wie `p/c/g/bk` weiter.
+- Empfang: `emoGot(id,k)` setzt `p.emo`, `p.emoT=0`, hängt `.emo` ans Namensschild (`emoTag`). `mpUpdate` zählt `p.emoT` hoch.
+- Pose: `emoPose(p)` liefert Höhenversatz `yo`, Drehung `yw`, Armrichtungen `la/ra` (Figur-Koordinaten) und `ns` (Schaufel ausblenden). Wird in `avatarGeom` verwendet.
+- Taste G blendet die Leiste `#emoBar` ein und aus. Test: test/t64.py.
